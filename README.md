@@ -1,6 +1,6 @@
 # Держи жар · Уголёк
 
-[**Играть в браузере**](https://kiku-jw.github.io/ugolyok/) · [Быстрый старт](#как-играть) · [Сборка](#сборка)
+[**Играть в браузере**](https://kiku-jw.github.io/ugolyok/) · [Трейлер на YouTube · 30 с](https://www.youtube.com/watch?v=kTbLVxIw_og) · [Быстрый старт](#как-играть) · [Сборка](#сборка)
 
 [![Ночной рынок, Уголёк и гость дня](docs/cover.jpg)](https://kiku-jw.github.io/ugolyok/)
 
