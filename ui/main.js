@@ -187,7 +187,7 @@ function start(){
 function launchOrder(){
     const v=active.visit;
     $('specialCount').hidden=!v;$('master').hidden=!!v;
-    $('todayResult').hidden=true;
+    $('visitReward').hidden=true;
     if(v)portrait($('specialCount').querySelector('i'),v.id);
     audio.stop();lastHint='';runningSlow=false;
     const needsCoach=mode===0 && !player.trained;
@@ -467,5 +467,10 @@ async function bootstrap(){
 }
 bootstrap().catch(error=>{
     console.error(error);
+    if($('loadMeter'))$('loadMeter').hidden=true;
+    if($('reloadGame')){
+        $('reloadGame').hidden=false;
+        $('reloadGame').onclick=()=>location.reload();
+    }
     setText($('loadingText'),typeof fetchGame==='function'?'Не удалось загрузить игру. Проверь интернет и обнови страницу.':'Не удалось запустить игру. Открой этот HTML в Safari, Chrome или Firefox.');
 });

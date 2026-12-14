@@ -50,8 +50,8 @@ def publish(html,data):
     version=sha256(src).hexdigest()[:16]
     html=html.replace('/* ASSETS */','{}')
     html=html.replace('<!-- INSTALL -->',(UI/'install.html').read_text())
-    html=html.replace('<!-- BOOT -->','<img src="./icon-180.png" alt="">')
-    html=html.replace('/* WEB */',(UI/'web.js').read_text().replace('__DATA__',version))
+    html=html.replace('<!-- BOOT -->','<img src="./icon-180.png" alt=""><progress id="loadMeter" aria-label="Загрузка игры"></progress><button hidden id="reloadGame">Повторить</button>')
+    html=html.replace('/* WEB */',(UI/'web.js').read_text().replace('__DATA__',version).replace('__SIZE__',str(len(src))))
     sw=(UI/'sw.js').read_text().replace('__DATA__',version)
     fingerprint=sha256((html+sw).encode())
     for name in ['manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']:

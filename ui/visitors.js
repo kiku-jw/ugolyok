@@ -150,9 +150,19 @@ function visitResults(v,r){
         x.fresh?'«'+(x.found?g.thanks:'С каждым разом всё вкуснее!')+'»':
         x.starPaid?'Ещё 15 монет за мастерство!':x.eligible?'Лучший счёт за сегодня  ·  '+fmt(player.book.best):'Тренировка завершена');
     const info=$('todayResult');
-    info.hidden=!x.passed;
-    info.innerHTML=gift(v.id)+'<span><b>'+g.gift+'</b><small>'+(x.found?'На прилавке  ·  ':'')+'Альбом '+Guestbook.count(player.book)+'/9  →</small></span>';
+    $('visitReward').hidden=!x.passed;
+    info.innerHTML=gift(v.id)+'<span><b>'+g.gift+'</b><small>'+(x.found?'<i class="placed">На прилавке · </i>':'')+'Альбом '+Guestbook.count(player.book)+'/9 →</small></span>';
     info.onclick=()=>{home();openAlbum(v.id);};
+    const current=Guestbook.day(),changed=current>v.d;
+    const next=Guestbook.guests[Guestbook.who(changed?current:v.d+1)];
+    const teaser=$('nextGuest');
+    teaser.hidden=!x.eligible;
+    teaser.innerHTML=face(next.i)+'<span><small>'+(changed?'Уже здесь':'Завтра')+'</small><b>'+next.name+'</b></span>';
+    teaser.onclick=()=>{
+        home();
+        if(today().id===next.i)openGuest();
+        else openAlbum(next.i);
+    };
     setText($('moreLabel'),x.passed&&player.book.tier===2?'К гостям':'Ещё раз');
     setText($('speak'),title+'. Монеты '+x.coins);
     return x;

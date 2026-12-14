@@ -88,7 +88,18 @@ def run(browser):
         p.keyboard.press('e');assert ev("!view[18]")
         complete()
         assert ev('player.money===145 && Guestbook.count(player.book)===1')
+        assert ev("document.querySelector('#nextGuest b').textContent==='Мартин'")
         photo('gift')
+        if not desktop:
+            for w,h in [(320,568),(568,320),(844,390)]:
+                p.set_viewport_size(dict(width=w,height=h))
+                ev('geometryChanged()')
+                photo(f'{w}-reward')
+                assert ev("""['visitReward','todayResult','nextGuest','again','return'].every(id=>{
+                    const r=$(id).getBoundingClientRect();
+                    return r.left>=0 && r.right<=innerWidth+1 && r.top>=0 && r.bottom<=innerHeight+1;
+                })"""),(w,h)
+            p.set_viewport_size(dict(width=390,height=844))
         click('#todayResult');photo('album')
         click('[data-act=placeGift]')
         assert ev("player.book.display===-1 && $('keepsake').hidden")
@@ -99,7 +110,9 @@ def run(browser):
         click('[data-act=guest]')
         choose();complete()
         assert ev('player.money===145 && player.book.visits[0]===1')
-        click('#return')
+        click('#nextGuest')
+        assert ev("screen==='album' && inside().dataset.selected==='3'")
+        click('#closeSheet')
         if hosted and ev("'serviceWorker' in navigator"):
             p.wait_for_function('offlineReady && navigator.serviceWorker.controller!==null',polling=200)
             assert ev("""async()=>{const active=await navigator.serviceWorker.ready;
@@ -121,7 +134,9 @@ def run(browser):
         assert ev("shopGuest.id===3 && player.book.tier===2 && today().tier===0")
         choose();ev('setDay(2)');complete()
         assert ev('player.money===205 && player.book.display===3 && Guestbook.count(player.book)===2')
-        click('#return');click('#daily')
+        assert ev("$('nextGuest').textContent.includes('Уже здесь')")
+        click('#nextGuest')
+        assert ev("screen==='guest'")
         assert ev('today().id===8 && today().tier===0')
         ev('setDay(9);refreshDate()')
         assert ev('shopGuest.id===0 && shopGuest.rounds===2')

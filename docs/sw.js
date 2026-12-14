@@ -2,7 +2,7 @@
 // before activation. Do not clear other Pages sites' caches on the same origin.
 const scope = self.registration.scope;
 const own = 'ugolyok:' + scope + ':';
-const version = own + '49e879801aa5ce03';
+const version = own + '21431946b799e7be';
 const entry = new URL('index.html', scope).href;
 const files = ['index.html', 'game.bin?v=82303862aba7388e', 'manifest.webmanifest',
                'icon-180.png', 'icon-192.png', 'icon-512.png'].map(s => new URL(s, scope).href);
