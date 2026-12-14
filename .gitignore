@@ -1,0 +1,13 @@
+build/
+.DS_Store
+__pycache__/
+*.pyc
+*.part
+*.log
+.venv/
+assets/audio.*
+assets/*.mp4
+assets/ignite.webp
+assets/flare.webp
+assets/season.webp
+assets/plate.webp

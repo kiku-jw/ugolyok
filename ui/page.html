@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#100d0a">
+<meta name="color-scheme" content="dark">
+<!-- INSTALL -->
+<meta name="description" content="Жарь шашлык, встречай гостей и заботься об Угольке. 12 уровней, новый гость каждый день и своя коллекция сувениров.">
+<title>Держи жар · Уголёк</title>
+<style>/* FONTS */
+ /* STYLES */</style>
+</head>
+<body>
+<main id="app" data-state="loading">
+  <canvas id="surface" aria-hidden="true"></canvas>
+  <div id="coverShade" aria-hidden="true"></div>
+  <div class="cutaway" id="film" aria-hidden="true"><video id="clip" playsinline muted disablepictureinpicture preload="none"></video></div>
+  <canvas id="air" aria-hidden="true"></canvas>
+  <div id="boot" role="status"><!-- BOOT --><span class="slashes"></span><span id="loadingText">Разжигаем угли…</span></div>
+  <section id="menu" class="page" aria-label="У мангала" hidden>
+    <button class="placeTag" id="levelTop">
+      <span class="badge" id="lvl">1</span>
+      <span class="levelWords"><span class="caption" id="venue">Ночной рынок</span><b id="stageName">Первый гость</b></span>
+      <span data-icon="right"></span>
+    </button>
+    <button id="wallet" class="wallet" aria-label="Монеты и магазин"><i class="item" data-art="2"></i><b id="money">85</b><span>+</span></button>
+    <div id="mast">
+      <h1 aria-label="Держи жар"><canvas width="1260" height="1050" id="signature" aria-hidden="true"></canvas></h1>
+      <div class="launch">
+        <button class="primary" id="play"><span data-icon="play"></span><span>К мангалу</span></button>
+        <span id="shortGoal"></span>
+      </div>
+    </div>
+    <div id="nest">
+      <button id="buddy" aria-label="Позаботиться о питомце">
+        <span id="say" class="balloon"></span>
+        <span class="coalFoot"></span>
+        <span id="pal" class="pal"></span>
+      </button>
+    </div>
+    <button id="keepsake" aria-label="Сувениры на прилавке" hidden></button>
+    <nav class="dock" aria-label="Управление лавкой">
+      <button id="route"><i class="item" data-art="1"></i><b>Уровни</b><small id="progress">0 / 12</small></button>
+      <button id="shop"><i class="item" data-art="0"></i><b>Магазин</b></button>
+      <button id="daily"><i id="todayFace" class="face"></i><b id="dailyTitle">Гость дня</b></button>
+      <button id="look"><i class="item" data-art="3"></i><b id="nick">Уголёк</b><small id="mood">+15%</small></button>
+    </nav>
+    <button id="nosave" hidden>Нет автосохранения · Скачать прогресс</button>
+  </section>
+  <section id="board" class="page" aria-label="Мангал" hidden>
+    <div id="hud">
+      <div class="batch"><span data-icon="mark"></span><div><div class="caption">Партия</div><div class="numbers"><b id="batch">1</b><span id="ofThree"> / 3</span></div></div></div>
+      <div class="hudCounter"><span data-icon="dish"></span><div><div class="caption">Подано</div><div class="numbers"><b id="count">0</b><span id="ofNine"> / 9</span></div></div></div>
+      <div class="hudScore"><div class="caption">Очки</div><div class="numbers"><b id="score">0</b></div><div class="chain" id="combo" hidden></div></div>
+    </div>
+    <div id="lanes"></div>
+    <div id="pilot" hidden><span class="pal" data-pose="joy"></span><b id="pilotWord"></b></div>
+    <div class="foot" id="foot">
+      <div id="tipLine"><div class="instruction" id="hint"></div><span id="goals"></span></div>
+      <div id="actionBar">
+        <div id="heat">
+          <button class="adjust" id="lessHeat" title="Сбить жар (↓)" aria-label="Сбить жар">−</button>
+          <div id="degrees"><b id="temp">192°</b><div class="templine"><i></i></div></div>
+          <button class="adjust" id="moreHeat" title="Поддать воздуха (↑)" aria-label="Поддать воздуха">+</button>
+        </div>
+        <div class="powers">
+          <button class="skill" id="cool" title="Замедлить на 3 секунды · Пробел"><i class="item" data-art="10"></i><span id="coolLabel">Замедлить</span><b id="coolNum"></b></button>
+          <button class="skill" id="protect" title="Спасти от подгорания · R"><i class="item" data-art="8"></i><span id="guardLabel">Щит</span><b id="guardNum"></b></button>
+          <div id="specialCount" hidden><i class="face"></i><b></b></div>
+          <button class="skill" id="master" title="Автоповар на 4,5 секунды · E"><i class="item" data-art="9"></i><span id="chefLabel">Автоповар</span><b id="chefNum"></b></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="batchTitle" aria-live="polite" hidden><div class="caption" id="batchTop">Партия</div><strong id="batchName"></strong></div>
+  <section id="result" class="page" aria-label="Итоги" hidden>
+    <div class="resultWrap">
+      <div class="resultTag"><span class="slashes"></span><span id="resultTag"></span></div>
+      <h2 id="resultTitle"></h2>
+      <div id="bonusRow">
+        <span id="stars"></span>
+        <span class="wallet earned"><i class="item" data-art="2"></i><b id="paid"></b></span>
+      </div>
+      <p id="verdict"></p>
+      <button id="todayResult" hidden></button>
+      <div class="summary">
+        <div><div class="caption">Подано</div><strong id="total"></strong></div>
+        <div><div class="caption">В центр</div><strong id="precision"></strong></div>
+        <div><div class="caption">В жаре</div><strong id="optimal"></strong></div>
+        <div><div class="caption" id="highTag">Очки</div><strong id="finalPoints"></strong></div>
+      </div>
+      <div class="startRow">
+        <button class="primary" id="again"><span data-icon="play"></span><span id="moreLabel">Дальше</span></button>
+        <button class="buttonText" id="return"><span data-icon="home"></span><span>Домой</span></button>
+      </div>
+    </div>
+  </section>
+  <nav id="tools" aria-label="Управление игрой" hidden>
+    <button class="round" id="how" data-icon="help" aria-label="Как играть и сохранить" title="Как играть и сохранить"></button>
+    <button class="round" id="sound" data-icon="loud" aria-label="Выключить звук" title="Звук · M"></button>
+    <button class="round" id="wide" data-icon="expand" aria-label="На весь экран" title="На весь экран · F"></button>
+    <button class="round" id="pause" data-icon="pause" aria-label="Пауза" title="Пауза · Esc" hidden></button>
+  </nav>
+  <div id="veil" hidden>
+    <section class="dialog" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName" hidden>
+      <header class="sheetHead">
+        <div class="sheetTitle">
+          <span class="caption" id="sheetTag"></span>
+          <h2 id="sheetName"></h2>
+        </div>
+        <div class="wallet" id="funds"><i class="item" data-art="2"></i><b id="balance"></b></div>
+        <button class="round" id="closeSheet" aria-label="Закрыть" data-icon="close"></button>
+      </header>
+      <div id="inside"></div>
+    </section>
+    <section class="dialog" id="paused" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+      <div class="resultTag"><span class="slashes"></span><span id="pauseGoal">Смена</span></div>
+      <h2 id="pauseTitle">Пауза</h2>
+      <p id="pauseStatus"></p>
+      <button class="primary" id="continue"><span data-icon="play"></span><span>Продолжить</span></button>
+      <button class="stockPause" id="stockPause"><i class="item" data-art="9"></i> Докупить суперсилы</button>
+      <div class="secondary"><button class="buttonText" id="restart"><span data-icon="reload"></span><span>К заказу</span></button><button class="buttonText" id="back"><span data-icon="home"></span><span>Домой</span></button></div>
+    </section>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <input id="loadSave" type="file" hidden accept=".json,application/json">
+  <span id="speak" class="sr" role="status" aria-live="polite"></span>
+</main>
+<noscript>Для игры нужен браузер с включённым JavaScript.</noscript>
+<script>
+'use strict';
+const EMBED = /* ASSETS */;
+const SHADERS = /* GLSL */;
+/* SCRIPTS */
+</script>
+<!-- NOTICE -->
+</body>
+</html>

@@ -1,0 +1,6 @@
+*.bin binary
+*.webp binary
+*.woff2 binary
+*.png binary
+*.jpg binary
+docs/index.html -diff

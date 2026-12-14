@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Держи жар · Уголёк",
+  "short_name": "Уголёк",
+  "description": "Управляй мангалом, заботься об Угольке и угощай нового гостя каждый день.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#100d0a",
+  "background_color": "#100d0a",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}
