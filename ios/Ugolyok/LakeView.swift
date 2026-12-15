@@ -4,14 +4,19 @@ struct LakeView: View {
     @Environment(Game.self) private var game
     @Environment(\.accessibilityReduceMotion) private var reduce
 
-    private var bubble: String {
-        if game.player.pet.nap > 0 { return "Ещё пять\nминут…" }
-        if game.state.bonus == 0 { return "Давай\nперекусим?" }
-        if game.state.ready { return "Пора\nрасширяться!" }
-        if game.house.dinners == 5 { return "У нас\nполный зал!" }
-        if game.player.plays == 0 { return "Я Уголёк.\nЗажжём?" }
-        if game.state.today.tier == 0 { return "\(game.state.today.name)\nуже здесь!" }
-        return "Вместе\nвкуснее!"
+    private var suggestion: (line: String, page: Page) {
+        let pet = game.player.pet
+        if pet.nap > 0 { return ("Ещё пять\nминут…", .pet) }
+        if game.state.ready { return ("Пора\nрасширяться!", .house) }
+        if pet.food < 50 { return ("Угости\nугольком!", .pet) }
+        if pet.clean < 50 { return ("Смоем\nзолу?", .pet) }
+        if pet.rest < 50 { return ("Я бы\nвздремнул…", .pet) }
+        if game.player.plays == 0 { return ("Я \(pet.name).\nЗажжём?", .prepare(.level, 0)) }
+        if game.state.today.tier == 0 { return ("\(game.state.today.name)\nуже здесь!", .guest) }
+        if game.state.today.tier == 1 && game.state.today.old != true {
+            return ("Поборемся\nза +15?", .guest)
+        }
+        return ("Завтра зайдёт\n\(game.menu.guests[game.state.tomorrow].name)!", .guest)
     }
 
     var body: some View {
@@ -21,6 +26,8 @@ struct LakeView: View {
             let top = g.safeAreaInsets.top
             let petWidth = min(w * 0.55, h * 0.243)
             let small = h < 750
+            let hint = suggestion
+            let feast = game.house.tier == 4 ? game.menu.feasts[min(game.house.dinners, game.menu.feasts.count - 1)] : nil
             ZStack(alignment: .topLeading) {
                 ArtFill(game.place.art, x: 0.594)
                     .id(game.house.tier)
@@ -34,15 +41,15 @@ struct LakeView: View {
                     }
                 if !reduce { Cinders().allowsHitTesting(false) }
                 HStack(spacing: 7) {
-                    Button { game.open(.levels) } label: {
+                    Button { game.open(feast == nil ? .levels : .feasts) } label: {
                         HStack(spacing: 8) {
-                            Text("\(game.player.at + 1)").font(.poster(23)).foregroundStyle(Color.ink)
+                            Text("\((feast?.index ?? game.player.at) + 1)").font(.poster(23)).foregroundStyle(Color.ink)
                                 .frame(width: 36, height: 36)
                                 .background(Color.gold, in: RoundedRectangle(cornerRadius: 10))
                                 .rotationEffect(.degrees(-7))
                             VStack(alignment: .leading, spacing: 2) {
-                                Tagline(game.menu.venues[game.level.venue].name)
-                                Text(game.level.name).font(.round(14, .black))
+                                Tagline(feast == nil ? game.menu.venues[game.level.venue].name : "Банкет в зале")
+                                Text(feast?.name ?? game.level.name).font(.round(14, .black))
                                     .lineLimit(1).minimumScaleFactor(0.72)
                             }
                         }
@@ -74,8 +81,8 @@ struct LakeView: View {
                 .frame(width: petWidth, height: petWidth)
                 .position(x: w*0.664, y: h*0.562)
                 .accessibilityLabel("Забота о питомце \(game.player.pet.name)")
-                Button { game.open(game.state.ready ? .house : game.player.pet.pose == 3 ? .pet : .guest) } label: {
-                    Text(bubble).font(.round(min(w*0.037, 17), .black)).multilineTextAlignment(.center)
+                Button { game.open(hint.page) } label: {
+                    Text(hint.line).font(.round(min(w*0.037, 17), .black)).multilineTextAlignment(.center)
                         .foregroundStyle(Color.ink).lineLimit(2).minimumScaleFactor(0.77)
                         .frame(width: w*0.34, height: h*0.071)
                         .background(Color.paper, in: RoundedRectangle(cornerRadius: 15))
@@ -85,7 +92,7 @@ struct LakeView: View {
                         }
                         .rotationEffect(.degrees(-5))
                         .shadow(color: .black.opacity(0.36), radius: 8, y: 5)
-                }.position(x: w*0.337, y: h*0.515)
+                }.accessibilityIdentifier("suggestion").position(x: w*0.337, y: h*0.515)
                 VStack(spacing: small ? 11 : 16) {
                     if let message = game.permanentError {
                         Button(message) { game.open(.settings) }.foregroundStyle(Color.gold).font(.round(13))

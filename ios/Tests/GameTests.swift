@@ -58,7 +58,7 @@ final class GameTests: XCTestCase {
         launch()
         capture("FirstCamp")
         assist()
-        tap("cook")
+        tap("suggestion")
         capture("FirstOrder")
         tap("change-dish")
         tap("dish-1")
