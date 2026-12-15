@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#100d0a">
 <meta name="color-scheme" content="dark">
 <!-- INSTALL -->
-<meta name="description" content="Жарь шашлык, встречай гостей и заботься об Угольке. 12 уровней, новый гость каждый день и своя коллекция сувениров.">
+<meta name="description" content="Начни с маленького мангала и открой ресторан. 10 рецептов, 12 уровней, гости дня и пять банкетов вместе с Угольком.">
 <title>Держи жар · Уголёк</title>
 <style>/* FONTS */
  /* STYLES */</style>
@@ -15,7 +15,7 @@
 <main id="app" data-state="loading">
   <canvas id="surface" aria-hidden="true"></canvas>
   <div id="coverShade" aria-hidden="true"></div>
-  <div class="cutaway" id="film" aria-hidden="true"><video id="clip" playsinline muted disablepictureinpicture preload="none"></video></div>
+  <div class="cutaway" id="film" aria-hidden="true"><div id="coursePhoto" hidden></div><video id="clip" playsinline muted disablepictureinpicture preload="none"></video></div>
   <canvas id="air" aria-hidden="true"></canvas>
   <div id="boot" role="status"><!-- BOOT --><span class="slashes"></span><span id="loadingText">Разжигаем угли…</span></div>
   <section id="menu" class="page" aria-label="У мангала" hidden>
@@ -41,8 +41,9 @@
     </div>
     <button id="keepsake" aria-label="Сувениры на прилавке" hidden></button>
     <nav class="dock" aria-label="Управление лавкой">
+      <button id="house"><i class="item" data-art="0"></i><b>Моё дело</b><small id="houseRank"></small></button>
       <button id="route"><i class="item" data-art="1"></i><b>Уровни</b><small id="progress">0 / 12</small></button>
-      <button id="shop"><i class="item" data-art="0"></i><b>Магазин</b></button>
+      <button id="shop"><i class="item" data-art="14"></i><b>Магазин</b></button>
       <button id="daily"><i id="todayFace" class="face"></i><b id="dailyTitle">Гость дня</b></button>
       <button id="look"><i class="item" data-art="3"></i><b id="nick">Уголёк</b><small id="mood">+15%</small></button>
     </nav>
@@ -83,6 +84,7 @@
         <span class="wallet earned"><i class="item" data-art="2"></i><b id="paid"></b></span>
       </div>
       <p id="verdict"></p>
+      <button id="growth" hidden></button>
       <div id="visitReward" hidden>
         <button id="todayResult"></button>
         <button id="nextGuest"></button>
@@ -126,6 +128,7 @@
       <div class="secondary"><button class="buttonText" id="restart"><span data-icon="reload"></span><span>К заказу</span></button><button class="buttonText" id="back"><span data-icon="home"></span><span>Домой</span></button></div>
     </section>
   </div>
+  <button id="refreshGame" hidden>Обновить игру</button>
   <div id="notice" role="status" hidden></div>
   <input id="loadSave" type="file" hidden accept=".json,application/json">
   <span id="speak" class="sr" role="status" aria-live="polite"></span>

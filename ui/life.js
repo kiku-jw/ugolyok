@@ -1,5 +1,6 @@
 // Local save and campaign rules. No dependencies on the DOM, browser timers or currencies.
 const bookRules=typeof module!=='undefined'&&module.exports?require('./regulars.js'):Guestbook;
+const diner=typeof module!=='undefined'&&module.exports?require('./restaurant.js'):Restaurant;
 const venues=[
     {name:'Ночной рынок',art:'night',note:'Ровный жар. После переворота сок капает на угли.'},
     {name:'На пирсе',art:'pier',note:'Ветер раздувает угли. Сбивай жар, если он ушёл в красную зону.'},
@@ -29,19 +30,20 @@ const pantry=Object.fromEntries(goods.map(g=>[g.key,g]));
 const sauces=[{name:'Лук и соль',art:4,key:'',desc:'Классика. Всегда есть в запасе.'},
     {name:'Гранат',art:5,key:'ruby',desc:'За каждый шампур +9 монет.'},
     {name:'Мёд',art:6,key:'gold',desc:'Золотая зона на 28% шире.'}];
-const SAVE_KEY='coal.sim.1';
+const SAVE_KEY='coal.sim.2';
+const OLD_SAVE_KEY='coal.sim.1';
 const stockLimit=99;
 const napTime=30000;
 const cut=(n,a,b)=>Math.max(a,Math.min(b,n));
 const cleanName=(s)=>typeof s==='string'?Array.from(s.trim().replace(/[^\p{L}\p{N} -]/gu,'').replace(/\s+/g,' ')).slice(0,12).join('').trim()||'Уголёк':'Уголёк';
 function newProfile(now=Date.now()){
-    return {v:1,book:bookRules.empty(),money:85,stars:levels.map(()=>0),records:Array(13).fill(0),at:0,cleared:0,
+    return {v:2,book:bookRules.empty(),house:diner.empty(),money:85,stars:levels.map(()=>0),records:Array(13).fill(0),at:0,cleared:0,
         served:0,plays:0,trained:false,gear:0,
         stock:{wood:2,ruby:1,gold:1,ice:1,shield:2,chef:1},
         pet:{name:'Уголёк',food:72,rest:86,clean:80,bond:0,last:now,nap:0}};
 }
 function readProfile(data,now=Date.now()){
-    if(!data||data.v!==1||!data.pet||!data.stock||!Array.isArray(data.stars)||!Array.isArray(data.records))throw Error('Файл другой версии');
+    if(!data||![1,2].includes(data.v)||(data.v===2&&!data.house)||!data.pet||!data.stock||!Array.isArray(data.stars)||!Array.isArray(data.records))throw Error('Файл другой версии');
     let u=newProfile(now);
     const num=(v,lo=0,hi=1e8)=>{if(!Number.isFinite(v)||v<lo||v>hi)throw Error('Неверное значение');return Math.floor(v);};
     for(const key of ['money','served','plays'])u[key]=num(data[key]);
@@ -54,6 +56,7 @@ function readProfile(data,now=Date.now()){
     u.cleared=first<0?levels.length:first;
     if(u.stars.slice(u.cleared).some(Boolean))throw Error('Нарушен порядок уровней');
     u.at=Math.min(num(data.at,0,11),u.cleared);
+    u.house=diner.restore(data.house,u.cleared);
     u.records=u.records.map((_,i)=>num(data.records[i]));
     u.pet.name=cleanName(data.pet.name);
     for(const k of ['food','rest','clean'])u.pet[k]=num(data.pet[k],0,100)+(data.pet[k]%1);
@@ -121,22 +124,28 @@ function objectives(o){
     if(o.hot)a.push('при 165–215° ×'+o.hot);
     return a.join('  •  ');
 }
-function settle(u,o,r,flavor,loyalty){
+function settle(u,o,r,flavor,loyalty,dish=u.house.dish){
+    const feast=!!o.courses;
+    const records=feast?u.house.best:u.records;
+    const stars=feast?u.house.medals:u.stars;
+    const key=feast?o.index:o.i;
+    if(feast?!diner.openFeast(u.house,key):!diner.unlocked(u.house,dish))throw Error('Заказ ещё закрыт');
     const survival=o.i===12,passed=!survival&&r.served>=o.serve&&r.ideal>=o.perfect&&r.hot>=o.hot;
     const full=r.served===o.rounds*3;
     const star=passed?1+(full?1:0)+(full&&r.ideal>=Math.ceil(o.rounds*3.5)&&r.hot>=Math.ceil(o.rounds*1.5)?1:0):0;
-    const fresh=passed&&u.stars[o.i]===0;
-    const improved=passed?Math.max(0,star-u.stars[o.i]):0;
+    const fresh=passed&&stars[key]===0;
+    const improved=passed?Math.max(0,star-stars[key]):0;
     const payout=r.served*(11+(flavor===1?9:0))+r.ideal*2+r.hot*4;
     const extra=Math.floor(payout*(loyalty+((u.gear&4)?20:0))/100);
     const prize=(fresh?o.prize:0)+improved*5;
-    const coins=payout+extra+prize;
-    const best=r.points>u.records[o.i];
-    if(best)u.records[o.i]=r.points;
+    const kitchen=diner.earn(u.house,r,o.courses||[dish],passed);
+    const coins=payout+extra+prize+kitchen.tips+kitchen.food;
+    const best=r.points>records[key];
+    if(best)records[key]=r.points;
     u.plays++;u.served+=r.served;
     u.money=Math.min(99999999,u.money+coins);
-    if(passed) {
-        u.stars[o.i]=Math.max(star,u.stars[o.i]);
+    if(passed)stars[key]=Math.max(star,stars[key]);
+    if(passed&&!feast){
         u.cleared=Math.max(u.cleared,o.i+1);
         u.at=Math.min(o.i+1,11);
     }
@@ -146,6 +155,8 @@ function settle(u,o,r,flavor,loyalty){
     b.rest=Math.max(0,b.rest-6*spent);
     b.clean=Math.max(0,b.clean-5*spent-2*r.burnt);
     b.bond=Math.min(9999,b.bond+Math.min(5,r.served)+(fresh?3:0));
-    return {passed,coins,star,extra,prize,best,survival,fresh};
+    // A staff dinner after the final banquet is a one-time treat.
+    if(feast&&fresh&&key===diner.feasts.length-1)b.food=b.clean=b.rest=100;
+    return {passed,coins,star,extra,prize,best,survival,fresh,kitchen};
 }
 if(typeof module!=='undefined' && module.exports)module.exports={newProfile,readProfile,age,care,buy,happy,petRank,bonus,settle,levels,goods,napTime,endless};

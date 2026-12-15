@@ -11,6 +11,7 @@ uniform sampler2D image;
 uniform sampler2D cloud;
 uniform float angle;
 uniform float seasoning;
+uniform float dish;
 uniform float cook;
 uniform float charred;
 uniform float flash;
@@ -45,6 +46,11 @@ void main(){
         vec3 brown=pic.rgb*vec3(1.02,.918,.889);
         vec3 pink=mix(marinade,pic.rgb,.27+white*.64);
         float cooked=sat(cook*1.13+.065*(scatter-.5));
+        if(dish>.5){
+            // Keep the fresh greens, pink fish and citrus distinct through the whole turn.
+            pink=mix(vec3(l),pic.rgb,.88)*vec3(1.09,1.045,1.)+.03;
+            brown=pic.rgb*vec3(1.035,.957,.895);
+        }
         c=mix(pink,brown,cooked);
         if(seasoning>1.5)c*=mix(vec3(1.13,1.05,.72),vec3(1.),white*.86);
         else if(seasoning>.5)c*=mix(vec3(1.073,.823,.907),vec3(1.),white*.72);

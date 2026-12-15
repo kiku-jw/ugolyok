@@ -35,7 +35,20 @@ function offlineStatus(){
 async function installGame(){
     if(!('serviceWorker' in navigator))return;
     try{
-        await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+        const workers=navigator.serviceWorker,controller=workers.controller;
+        if(controller)workers.addEventListener('controllerchange',()=>{
+            if(!workers.controller||workers.controller===controller)return;
+            const refresh=$('refreshGame');
+            refresh.hidden=false;
+            refresh.onclick=()=>{if(state==='menu'&&!openDialog){commit();location.reload();}};
+        });
+        const registration=await workers.register('./sw.js',{scope:'./',updateViaCache:'none'});
+        if(!registration.active&&registration.installing){
+            const worker=registration.installing;
+            worker.addEventListener('statechange',()=>{
+                if(worker.state==='redundant'&&!offlineReady){installerFailed=true;offlineStatus();}
+            });
+        }
         await navigator.serviceWorker.ready;
         offlineReady=true;
         offlineStatus();

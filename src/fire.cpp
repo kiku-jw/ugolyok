@@ -18,7 +18,25 @@ struct Skewer {
     float goalTime[2], centers[2];
     bool inZone, hurry;
 };
+// Time is measured relative to the classic skewer. A smaller factor cooks faster.
+struct Cooking { float first, second, width, flare; };
+constexpr Cooking dishes[]={
+    {1.f,1.f,1.f,1.f},       // classic
+    {1.12f,1.12f,1.1f,1.f},  // lemon chicken
+    {1/1.12f,1/1.12f,1,1},   // chili beef
+    {1,1,1,.18f},             // vegetables
+    {1,1.22f,1,1},            // lamb
+    {1,.77f,1,1},             // teriyaki
+    {1,1,.86f,1},             // salmon
+    {1,1,1,1.8f},             // duck
+    {1/1.22f,1/1.22f,1,1},   // prawns
+    {1,1,.8f,1}               // steak
+};
+struct Course { int plated, accurate, hot; };
 struct State {
+    unsigned menu;
+    int dish;
+    Course stats[3];
     Skewer spits[lanes];
     int phase, round, score, chain, longest, plated, accurate, spoiled, coach, mode;
     unsigned seed;
@@ -53,6 +71,9 @@ void side(Skewer &s, int n) {
 }
 void loadRound() {
     ++g.round;
+    unsigned id=(g.menu>>(((g.round-1)%3)*4))&15u;
+    g.dish=id<sizeof(dishes)/sizeof(dishes[0])?int(id):0;
+    const auto &food=dishes[g.dish];
     g.phase=Cinematic;
     g.phaseClock=0;
     g.available=true;
@@ -79,7 +100,9 @@ void loadRound() {
         s.goalTime[1]=(3.75f+.46f*j+.52f*random01())*speed;
         s.centers[0]=.635f+.122f*random01();
         s.centers[1]=.636f+.125f*random01();
-        s.half=width;
+        s.goalTime[0]*=food.first;
+        s.goalTime[1]*=food.second;
+        s.half=width*food.width;
         side(s,0);
     }
     send(Cut,(g.round-1)%3);
@@ -193,9 +216,10 @@ void advance() {
 }
 } // namespace fire
 
-API(order) void newOrder(unsigned seed,int guided,int endless,int level,int count,int sauce,int gear) {
+API(dine) void startMenu(unsigned seed,int guided,int endless,int level,int count,int sauce,int gear,unsigned menu) {
     using namespace fire;
     g=State{};
+    g.menu=menu;
     g.seed=seed ? seed : 161803u;
     g.mode=endless!=0;
     g.campaign=level>=0;
@@ -206,6 +230,9 @@ API(order) void newOrder(unsigned seed,int guided,int endless,int level,int coun
     g.coach=guided && !endless ? 1 : 0;
     readPos=writePos=0; remainder=0;
     loadRound();
+}
+API(order) void newOrder(unsigned seed,int guided,int endless,int level,int count,int sauce,int gear) {
+    startMenu(seed,guided,endless,level,count,sauce,gear,0);
 }
 API(visit) void guestOrder(unsigned seed,int guided,int level,int count,int lane) {
     newOrder(seed,guided,0,level,count,0,0);
@@ -234,7 +261,8 @@ int fire::turn(int index) {
     }
     const float err=absf(s.time-s.target)/s.half;
     const int grade=err<=.35f ? 3 : err<=1.f ? 2 : 1;
-    if (grade==3) ++g.accurate;
+    auto &course=g.stats[(g.round-1)%3];
+    if (grade==3){++g.accurate;++course.accurate;}
     if (grade==1) g.chain=0;
     else if (++g.chain>g.longest) g.longest=g.chain;
     int gain=(grade==3 ? 150 : grade==2 ? 100 : 35)+smaller(g.chain,10)*5;
@@ -245,13 +273,14 @@ int fire::turn(int index) {
     }
     s.elapsed=0;
     if (s.state==First) {
-        if(g.campaign)g.temp=clamp(g.temp+(g.stop>3?15.f:9.f),100.f,286.f);
+        if(g.campaign)g.temp=clamp(g.temp+dishes[g.dish].flare*(g.stop>3?15.f:9.f),100.f,286.f);
         s.firstGrade=grade;
         s.prevHeat=s.time;
         s.state=Turning;
         send(Flip,index,grade,gain);
     } else {
-        if(inBand())++g.onFire;
+        ++course.plated;
+        if(inBand()){++g.onFire;++course.hot;}
         if(special(index))++g.specials;
         ++g.plated;
         s.state=Serving;
@@ -291,7 +320,7 @@ API(pop) unsigned readEvent() {
 }
 
 // The browser reads a compact, fixed-layout snapshot; it never edits C++ game state.
-alignas(16) float summary[24+3*16];
+alignas(16) float summary[24+3*16+3*3];
 API(snapshot) float* snapshotGame() {
     using namespace fire;
     float* a=summary;
@@ -310,7 +339,9 @@ API(snapshot) float* snapshotGame() {
         p[8]=s.state==Turning ? ease(s.elapsed/turnSeconds) : (s.state==First || !s.firstGrade ? 0.f : 1.f);
         p[9]=s.state>=Served ? 1.f : (s.state==Serving || s.state==Burning ? ease(s.elapsed/exitSeconds) : 0.f);
         p[10]=s.firstGrade; p[11]=s.debounce; p[12]=s.rate;
-        p[13]=special(i); p[14]=g.specials;
+        p[13]=special(i); p[14]=g.specials; p[15]=g.dish;
+        const auto &part=g.stats[i];
+        a[72+i*3]=part.plated; a[73+i*3]=part.accurate; a[74+i*3]=part.hot;
     }
     return summary;
 }

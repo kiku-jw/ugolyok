@@ -111,7 +111,7 @@ function modal(name) {
     $('paused').hidden=name!=='paused';
     for(const key of ['board','result','menu','tools'])$(key).inert=open;
     if(open && !clip.paused)clip.pause();
-    if(!open && state==='cut' && !reduced.matches)clip.play().catch(()=>{});
+    if(!open && state==='cut' && $('coursePhoto').hidden && !reduced.matches)clip.play().catch(()=>{});
     audio.paused=name==='paused'||state==='grill'&&open;
     audio.mixSettings(state==='grill',runningSlow);
     if(open)$(name==='paused'?'continue':'closeSheet').focus({preventScroll:true});
@@ -152,7 +152,12 @@ function movie(name,last=false){
     clip.onended=null;
     clip.pause();
     const version=++stageVersion;
-    if(!reduced.matches) {
+    const id=view[39];
+    const plate=id>0&&name!=='ignite';
+    $('coursePhoto').hidden=!plate;
+    if(plate){
+        $('coursePhoto').style.cssText=faceStyle(id-1);
+    }else if(!reduced.matches) {
         cueMovie(name);
         clip.onplaying=()=>{if(version===stageVersion)clip.classList.add('playing');};
         if(last)clip.onended=()=>{if(version===stageVersion)clip.classList.remove('playing');};
@@ -173,7 +178,7 @@ function clearMovie(upcoming='ignite') {
     },260);
 }
 function home(){
-    if(active?.visit)mode=active.priorMode;
+    if(active?.visit||active?.o.courses)mode=active.priorMode;
     active=null;
     audio.stop();modal('');clearMovie();runningSlow=false;
     setScene('menu');updateHub();
@@ -187,13 +192,14 @@ function start(){
 function launchOrder(){
     const v=active.visit;
     $('specialCount').hidden=!v;$('master').hidden=!!v;
-    $('visitReward').hidden=true;
+    $('visitReward').hidden=$('growth').hidden=true;
     if(v)portrait($('specialCount').querySelector('i'),v.id);
     audio.stop();lastHint='';runningSlow=false;
     const needsCoach=mode===0 && !player.trained;
     audio.unlock().then(()=>{if(state==='cut'||state==='grill')audio.loop();});
     if(v)engine.visit(v.seed,needsCoach?1:0,v.i,v.rounds,v.mark);
-    else engine.order(crypto.getRandomValues(new Uint32Array(1))[0],needsCoach?1:0,mode,mode?player.at:active.o.i,active.o.rounds,active.sauce,player.gear);
+    else engine.dine(crypto.getRandomValues(new Uint32Array(1))[0],needsCoach?1:0,mode,mode?player.at:active.o.i,
+        active.o.rounds,active.sauce,player.gear,Restaurant.courses(active.o.courses||[active.dish]));
     engine.snapshot();
     lastFrame=performance.now();
     drain();
@@ -232,11 +238,13 @@ function drain(){
             runningSlow=false;
             const first=view[1]===1;
             const name=nextFilm(view[1]);
+            renderer().menu?.(view[39]);
             movie(name);setScene('cut');
-            setText($('batchTop'),(active.visit?'Гость дня':mode?'На вылет':'Уровень '+(active.o.i+1))+'  /  Партия '+view[1]);
+            setText($('batchTop'),(active.visit?'Гость дня':active.o.courses?'Банкет '+(active.o.index+1):mode?'На вылет':'Уровень '+(active.o.i+1))+'  /  Партия '+view[1]);
             setText($('ofNine'),mode?'':' / '+active.o.rounds*3);
             setText($('ofThree'),mode?'':' / '+active.o.rounds);
-            setText($('batchName'),active.visit?'★  Шампур '+(1+Guestbook.marked(active.visit,view[1])):first?(mode?'На вылет':'К мангалу!'):view[1]===active.o.rounds&&!mode?'Финальный жар':name==='season'?'Ещё быстрее':'Жар сильнее');
+            $('batchTitle').classList.toggle('hasCourse',!!view[39]);
+            setText($('batchName'),view[39]?Restaurant.dishes[view[39]].name:active.visit?'★  Шампур '+(1+Guestbook.marked(active.visit,view[1])):first?(mode?'На вылет':'К мангалу!'):view[1]===active.o.rounds&&!mode?'Финальный жар':name==='season'?'Ещё быстрее':'Жар сильнее');
             audio.loop();audio.mixSettings(false,false);
             const tag=stageVersion;
             audio.unlock().then(()=>{if(stageVersion===tag)audio.play(name==='season'?'salt':'fire',.83);});
@@ -297,6 +305,7 @@ function updateHUD(force=false){
     else if(view[17]<165)instruction='Поддай воздуха кнопкой <b>+</b>. Цель 165–215°.';
     else if(view[17]>215)instruction='Сбавь жар кнопкой <b>−</b>. Цель 165–215°.';
     else if(active.visit)instruction='Подай шампур со <b>звездой</b>. Он жарится быстрее.';
+    else if(view[39])instruction='<b>'+Restaurant.dishes[view[39]].name+'</b> · '+Restaurant.dishes[view[39]].note;
     else if(areaPrefersTouch.matches)instruction='Нажимай на шампур, когда метка <b>в золотой зоне</b>.';
     else instruction='<b>1, 2, 3</b> или клик по шампуру, когда метка <b>в золотой зоне</b>.';
     let relayout=force;
@@ -421,7 +430,7 @@ function bind(){
             }
         }
         if((e.code==='Enter'||e.code==='Space')&&(state==='menu'||state==='result')&&document.activeElement.tagName!=='BUTTON'){
-            e.preventDefault();if(state==='result')home();openPrep();return;
+            e.preventDefault();if(state==='result')home();openMainOrder();return;
         }
     });
     const stopPlay=()=>{if(!openDialog&&(state==='grill'||state==='cut'))togglePause();};
@@ -447,16 +456,18 @@ async function bootstrap(){
     const fonts=titleArt();
     if(typeof fetchGame==='function')await fetchGame();
     const module=WebAssembly.instantiate(bytes('fire.wasm'),{});
-    const images=['night','pier','alps','pal','goods','coals','grill','guests','gifts'].map(async k=>{
+    const images=['night','pier','alps','pal','goods','coals','grill','guests','gifts','plates',
+        'skewersA','skewersB','skewersC',...Restaurant.uniforms.slice(1).map(f=>f.art),...Restaurant.places.map(p=>p.art)].map(async k=>{
         const im=new Image();im.src=url(k+'.webp','image/webp');await im.decode();photos[k]=im;
         app.style.setProperty('--'+k,'url("'+im.src+'")');
     });
     for(const key of cutNames.concat(['plate'])) media[key]={still:url(key+'.webp','image/webp'),src:url(key+'.mp4','video/mp4')};
+    app.style.setProperty('--classic','url("'+media.plate.still+'")');
     cueMovie('ignite');
     engine=(await module).instance.exports;
-    view=new Float32Array(engine.memory.buffer,engine.snapshot(),72);
+    view=new Float32Array(engine.memory.buffer,engine.snapshot(),81);
     await Promise.all([...images,fonts]);
-    photos.hero=photos.night;
+    photos.hero=photos.yard0;
     audio=new GameAudio();
     renderer=chooseRenderer(surface,photos,engine,cv=>{surface=cv;redraw=true;if(layout)geometryChanged();});
     air=new Air($('air'),engine);

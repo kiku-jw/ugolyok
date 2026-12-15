@@ -34,7 +34,7 @@ function ding(notes,volume=.086){
 function loadLife(){
     player=newProfile();
     try{
-        const data=localStorage.getItem(SAVE_KEY);
+        const data=localStorage.getItem(SAVE_KEY)??localStorage.getItem(OLD_SAVE_KEY);
         if(data){
             try{player=readProfile(JSON.parse(data));}
             catch{badSave=true;storeOK=false;}
@@ -61,6 +61,7 @@ function speakPet(){
     const b=player.pet;
     if(b.nap)return 'Тс-с… Я сплю';
     if(petJoy>Date.now())return petMessage;
+    if(Restaurant.ready(player))return ['Откроем тележку?','Пора во дворик!','Построим веранду?','Нас ждёт ресторан!'][player.house.tier];
     if(b.food<50)return 'Угости угольком!';
     if(b.clean<50)return 'Смоем золу?';
     if(b.rest<50)return 'Я бы вздремнул…';
@@ -96,15 +97,25 @@ function refreshPal(){
 function updateHub(){
     age(player);
     const o=orderInfo(),place=mode?Math.floor(player.at/4):o.venue;
-    if(zoneArt!==place){
-        zoneArt=place;
-        if(renderer)renderer().scene?.(photos[venues[place].art]);
+    const homePlace=Restaurant.places[player.house.tier];
+    if(zoneArt!==homePlace.art){
+        zoneArt=homePlace.art;
+        app.style.setProperty('--counter','var(--'+zoneArt+')');
+        if(renderer)renderer().scene?.(photos[zoneArt]);
         redraw=true;
     }
-    setText($('lvl'),mode?'∞':player.at+1);
-    setText($('venue'),venues[place].name);
-    setText($('stageName'),o.name);
-    setText($('shortGoal'),mode?'До первой ошибки':o.rounds*3+' шампур'+(o.rounds===1?'а':'ов')+'   ·   Уровень '+(o.i+1)+' из 12');
+    const canGrow=Restaurant.ready(player);
+    $('house').classList.toggle('ripe',canGrow);
+    setText($('houseRank'),canGrow?'↑':(player.house.tier+1)+'/5');
+    $('house').setAttribute('aria-label','Моё дело. '+homePlace.name+(canGrow?'. Можно расширить':''));
+    app.dataset.tier=player.house.tier;
+    app.style.setProperty('--uniform','var(--'+Restaurant.uniform(player.house).art+')');
+    const f=nextFeast(),label=player.house.title?'«'+player.house.title+'»':homePlace.name;
+    setText($('lvl'),f?f.index+1:mode?'∞':player.at+1);
+    setText($('venue'),f?'Банкет в зале':venues[place].name);
+    setText($('stageName'),f?f.name:o.name);
+    setText($('play').lastElementChild,f?'К банкету':'К мангалу');
+    setText($('shortGoal'),mode?'До первой ошибки':label+'   ·   '+(f?'Банкеты '+Restaurant.dinners(player.house)+' из 5':'Уровень '+(o.i+1)+' из 12'));
     setText($('money'),fmt(player.money));setText($('balance'),fmt(player.money));
     setText($('progress'),player.cleared+' / 12');
     $('wallet').setAttribute('aria-label','Магазин. Монеты '+player.money);
@@ -146,7 +157,7 @@ function openPanel(page,tag,name,body,keep=false){
     screen=page;
     $('sheet').dataset.page=page;
     setText($('sheetName'),name);setText($('sheetTag'),tag);
-    $('funds').hidden=!['shop','prep'].includes(page);
+    $('funds').hidden=!['shop','prep','house','feasts'].includes(page);
     setText($('balance'),fmt(player.money));
     inside().innerHTML=body; paintItems(inside());
     for(const n of inside().querySelectorAll('[data-icon]'))icon(n,n.dataset.icon);
@@ -163,6 +174,7 @@ function closePanel(back=true){
     if(guestBack){openGuest();return;}
     if(go==='pause'){modal('paused');inside().replaceChildren();powerHUD();return;}
     if(go==='prep'){openPrep(true);return;}
+    if(go==='house'){openHouse();return;}
     if(go==='pet'){openPet();return;}
     if(go==='help'){openHelp();return;}
     modal('');inside().replaceChildren();
@@ -249,8 +261,8 @@ function openPrep(keep=false){
     if(!keep)chosen=0;
     age(player);
     let headline=mode?'Рекорд '+fmt(player.records[12]):'Уровень '+(o.i+1)+'  /  '+zone.name;
-    let html='<div class="ticket" style="--place:var(--'+zone.art+')"><b>'+objectives(o)+'</b><span>'+zone.note+'</span></div>'+
-        '<div class="subhead"><h3>Выбери маринад</h3>'+plain('foodShop','Докупить →','minor')+'</div><div class="sauces">';
+    let html='<div class="ticket" style="--place:var(--'+zone.art+')"><b>'+objectives(o)+'</b><span>'+zone.note+'</span></div>'+prepDish()+
+        '<div class="subhead"><h3>Маринад</h3>'+plain('foodShop','Докупить →','minor')+'</div><div class="sauces">';
     for(let i=0;i<3;i++){
         const s=sauces[i],empty=i&&!player.stock[s.key];
         html+='<button class="sauce '+(chosen===i?'checked':'')+'" data-act="recipe" data-index="'+i+'" aria-pressed="'+(chosen===i)+'">'+product(s.art)+
@@ -269,6 +281,7 @@ function openHelp(){
       '<div><h3>Два нажатия на шампур</h3><p>Когда метка в золотой зоне, нажми на шампур или клавишу 1, 2, 3. Так ты его перевернёшь. Поймай зону второй раз, чтобы подать. Белая середина даёт идеальное попадание.</p>'+
       '<div class="rail demo"><div class="yellow"><i></i></div><div class="needle"></div></div></div></div>'+
       '<div class="howRow">'+product(11)+'<div><h3>Следи за температурой</h3><p>«+» или ↑ раздувает угли, «−» или ↓ приглушает. При 165–215° каждая подача даёт дополнительные монеты. Чем жарче, тем быстрее движутся метки.</p></div></div>'+
+      '<div class="howRow">'+product(0)+'<div><h3>Открой ресторан</h3><p>Выбери блюдо перед сменой и выполни заказ, чтобы освоить рецепт. После трёх удачных заказов блюдо станет фирменным и принесёт по 2 монеты за каждый шампур. В разделе «Моё дело» открывай новые места с чаевыми и рецептами. В ресторане сможешь принимать банкеты.</p></div></div>'+
       '<div class="howRow">'+product(9)+'<div><h3>Применяй суперсилы</h3><p>Пробел замедляет жар. Первый заряд в каждой партии бесплатный. R включает щит от одного подгорания. E включает автоповара на 4,5 секунды. Esc ставит игру на паузу.</p></div></div>'+
       '<div class="howRow">'+product(3)+'<div><h3>Ухаживай за напарником</h3><p>Сытый, чистый и бодрый питомец даёт от 15 до 30% к выручке. Больше дружбы — выше бонус. Еда, мыло и сон всегда доступны бесплатно.</p></div></div>'+
       '<div class="howRow">'+face(Guestbook.who(Guestbook.day()))+'<div><h3>Встречай гостя дня</h3><p>В каждой партии подай шампур со звездой. За первое выполнение получишь 45 монет и сувенир нового гостя. За дополнительную цель — ещё 15 монет один раз в день. Попытки не тратят запасы. Сытый, бодрый и чистый питомец даёт щит. Новый гость приходит в местную полночь. Пропуск дня ничего не отнимает.</p></div></div>'+
@@ -288,7 +301,7 @@ async function loadBackup(){
         if(state!=='menu'||screen!=='help'||openDialog!=='sheet')return;
         importCandidate=data;previousPanel='help';
         openPanel('import','Перенос сохранения','Загрузить копию?',
-          '<p class="saveInfo">Текущий прогресс в этом браузере будет заменён. В копии питомец '+data.pet.name+', пройдено '+data.cleared+' из 12, монет '+data.money+'.</p><div class="saveButtons">'+
+          '<p class="saveInfo">Текущий прогресс в этом браузере будет заменён. В копии питомец '+data.pet.name+', пройдено '+data.cleared+' из 12, монет '+data.money+'. Заведение — '+Restaurant.places[data.house.tier].name.toLowerCase()+', освоено блюд '+Restaurant.mastered(data.house)+' из 10.</p><div class="saveButtons">'+
           plain('back','Отмена','outline')+plain('confirm','Загрузить','outline selected')+'</div>');
     }catch{inform('Это не сохранение «Держи жар»');}
 }
@@ -302,7 +315,7 @@ function sheetClick(e){
     if(action==='cuddle'){if(!player.pet.nap)animatePal('Мне щекотно!');return;}
     if(['eat','wash','wood','nap'].includes(action)){takeCare(action);return;}
     ding([7],.048);
-    if(visitSignal(action,idx))return;
+    if(visitSignal(action,idx)||houseSignal(action,idx))return;
     switch(action){
         case 'tab0':case 'tab1':case 'tab2':openShop(+action.slice(-1));break;
         case 'foodShop':case 'armShop':previousPanel='prep';openShop(action==='foodShop'?0:1);break;
@@ -333,8 +346,8 @@ function sheetClick(e){
 function attachYard(){
     loadLife();paintItems();
     for(const [id,fn] of Object.entries({
-        levelTop:openMap,route:openMap,shop:()=>openShop(0),wallet:()=>openShop(0),
-        look:openPet,buddy:openPet,daily:openGuest,keepsake:()=>openAlbum(),play:()=>openPrep(),how:openHelp,nosave:openHelp
+        house:()=>openHouse(),levelTop:()=>nextFeast()?openFeasts():openMap(),route:openMap,shop:()=>openShop(0),wallet:()=>openShop(0),
+        look:openPet,buddy:openPet,daily:openGuest,keepsake:()=>openAlbum(),play:openMainOrder,how:openHelp,nosave:openHelp
     }))$(id).onclick=()=>{
         if(state!=='menu'||openDialog)return;
         previousPanel='';ding([0,7],.066);fn();
@@ -343,6 +356,10 @@ function attachYard(){
     $('closeSheet').onclick=()=>closePanel();
     inside().addEventListener('click',sheetClick);
     $('again').onclick=()=>{
+        if(active?.o.courses){
+            const i=active.o.index+(afterOrder.passed?1:0);
+            home();if(i>=Restaurant.feasts.length)openHouse(4);else openFeasts(i);return;
+        }
         if(active?.visit&&afterOrder.passed&&player.book.tier===2){home();openAlbum();return;}
         nextOrder();
     };
@@ -380,7 +397,7 @@ function attempt(){
         chosen=0;openPrep();inform('Выбери доступный маринад');return false;
     }
     if(chosen)player.stock[sauce.key]--;
-    active={o,loyalty:bonus(player),sauce:chosen};
+    active={o,loyalty:bonus(player),sauce:chosen,dish:player.house.dish};
     commit();
     closePanel(false);
     return true;
@@ -458,10 +475,11 @@ function settleOrder(){
     const r={points:view[2],served:view[5],ideal:view[6],burnt:view[7],hot:view[20],rounds:view[1]};
     age(player);
     if(active.visit)return visitResults(active.visit,r);
-    const x=settle(player,o,r,sauce,loyalty);
+    if(o.courses)r.parts=o.courses.map((_,i)=>({served:view[72+3*i],ideal:view[73+3*i],hot:view[74+3*i]}));
+    const x=settle(player,o,r,sauce,loyalty,active.dish);
     afterOrder=x;
     commit();
-    const complete=x.passed&&o.i===11;
+    const complete=x.passed&&o.i===11&&!o.courses;
     const headline=mode?(r.served>6?'Хорошая серия':'Огонь победил'):complete?'Мастер мангала':x.star===3?'Идеальный жар':x.passed?'Заказ готов!':r.served?'Ещё чуть-чуть':'Всё сгорело';
     setText($('resultTitle'),headline);
     setText($('resultTag'),mode?'На вылет   /   Партия '+view[1]:'Уровень '+(o.i+1)+'   /   '+o.name);
@@ -471,11 +489,12 @@ function settleOrder(){
     setText($('finalPoints'),fmt(r.points));setText($('highTag'),x.best?'Рекорд':'Очки');
     $('stars').innerHTML=mode?'':stars(x.star);paintItems($('stars'));
     const paid=x.prize?'Премия +'+x.prize+' уже в кассе. ':'';
-    const message=mode?'Лучшая серия  ·  '+view[4]+'   /   Рекорд  '+fmt(player.records[12]):
-        !x.passed?'Цель  ·  '+objectives(o):complete?'Все 12 уровней пройдены! Собери 36 звёзд или сыграй на вылет.':
+    const message=o.courses?'':mode?'Лучшая серия  ·  '+view[4]+'   /   Рекорд  '+fmt(player.records[12]):
+        !x.passed?'Цель  ·  '+objectives(o):complete?(player.house.tier<4?'Все 12 уровней пройдены! Доведи своё дело до ресторана.':'Все 12 уровней пройдены! В зале ждут гости.'):
         paid+'Дальше  ·  '+levels[o.i+1].name;
     setText($('verdict'),message);
     setText($('moreLabel'),x.passed&&!complete?'Дальше':'Ещё раз');
-    setText($('speak'),headline+'. Монеты '+x.coins);
+    resultGrowth(o,x);
+    setText($('speak'),$('resultTitle').textContent+'. Монеты '+x.coins);
     return x;
 }

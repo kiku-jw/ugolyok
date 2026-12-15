@@ -1,5 +1,5 @@
-// Cache one complete release for this path. Older tabs can finish their order
-// before activation. Do not clear other Pages sites' caches on the same origin.
+// Each tab has its entire game in memory. Switch the offline set atomically
+// for the next navigation without reloading a game in progress.
 const scope = self.registration.scope;
 const own = 'ugolyok:' + scope + ':';
 const version = own + '__BUILD__';
@@ -9,9 +9,21 @@ const files = ['index.html', 'game.bin?v=__DATA__', 'manifest.webmanifest',
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
         const cache = await caches.open(version);
-        await cache.addAll(files.map(s => new Request(s, {
-            cache:s.includes('game.bin?') ? 'default' : 'reload'
-        })));
+        // Pages can briefly serve a mixture of old HTML and new media on deploy.
+        // Keep the previous installation playable until the two hashes match.
+        try{
+            await cache.addAll(files.map(url=>new Request(url,{cache:url.includes('game.bin?')?'default':'reload'})));
+            for(const [i,expected] of ['__HTML__','__DATA__'].entries()){
+                const file=await cache.match(files[i]);
+                const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+                const actual=Array.from(new Uint8Array(digest,0,8),n=>n.toString(16).padStart(2,'0')).join('');
+                if(actual!==expected)throw Error('Release has changed, try again later');
+            }
+            await self.skipWaiting();
+        }catch(error){
+            await caches.delete(version);
+            throw error;
+        }
     })());
 });
 self.addEventListener('activate', event => {

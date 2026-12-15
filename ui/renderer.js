@@ -27,39 +27,52 @@ function drawingParams(s,i,time,still) {
        lifted, scale, slip, off, pulse, flash, cook:warm, charred:cooked, fade:(1-ease((progress-.24)/.68))*(1-.87*into)};
 }
 
+const atlasKey=dish=>dish?['skewersA','skewersB','skewersC'][Math.floor((dish-1)/3)]:'grill';
+const foodRow=(dish,lane)=>dish?(dish-1)%3:lane;
 class Hardware {
     constructor(canvas,gl,art,engine) {
         this.gl=gl;this.canvas=canvas;
         this.stage = this.program(SHADERS['stage.vert'], SHADERS['stage.frag']);
         this.grill = this.program(SHADERS['skewer.vert'], SHADERS['skewer.frag']);
         this.flat=gl.createVertexArray();
-        this.hero=this.photo(art.hero);this.coals=this.photo(art.coals);this.food=this.photo(art.grill);
+        this.hero=this.photo(art.hero);this.coals=this.photo(art.coals);this.art=art;this.engine=engine;
         this.cloud=this.noise();
-        const sheet=document.createElement('canvas'); sheet.width=art.grill.width;sheet.height=art.grill.height;
+        this.volumes=[];
+        this.menu(0);
+        gl.clearColor(.03,.025,.018,1);
+    }
+    // Only keep the active atlas on the GPU. Rebuild the three silhouettes during the cut.
+    menu(id){
+        const key=atlasKey(id);
+        if(this.atlas===key)return;
+        const gl=this.gl,im=this.art[key],engine=this.engine;
+        this.atlas=key;
+        gl.activeTexture(gl.TEXTURE0);
+        if(this.food)gl.deleteTexture(this.food);
+        this.food=this.photo(im);
+        const sheet=document.createElement('canvas'); sheet.width=im.width;sheet.height=im.height;
         if(sheet.width!==1536||sheet.height!==1024) throw Error('Atlas size');
         const c=sheet.getContext('2d',{willReadFrequently:true});
-        c.drawImage(art.grill,0,0);
+        c.drawImage(im,0,0);
         new Uint8Array(engine.memory.buffer,engine.pixels(),sheet.width*sheet.height*4).set(c.getImageData(0,0,sheet.width,sheet.height).data);
-        this.volumes=[];
         for(let i=0;i<3;i++) {
             const base=engine.vertices(i),n=engine.vertexCount(),nidx=engine.faceCount();
             const v=new Float32Array(engine.memory.buffer,base,8*n);
             const idx=new Uint16Array(engine.memory.buffer,engine.faces(),nidx);
-            const vao=gl.createVertexArray();
-            gl.bindVertexArray(vao);
-            gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+            const mesh=this.volumes[i]??{vao:gl.createVertexArray(),vertices:gl.createBuffer(),faces:gl.createBuffer(),nidx};
+            gl.bindVertexArray(mesh.vao);
+            gl.bindBuffer(gl.ARRAY_BUFFER,mesh.vertices);
             gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
-            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.faces);
             gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
             for(const [attribute,size,offset] of [[0,3,0],[1,2,12],[2,1,20],[3,2,24]]) {
                 gl.enableVertexAttribArray(attribute);
                 gl.vertexAttribPointer(attribute,size,gl.FLOAT,false,32,offset);
             }
-            this.volumes.push({vao,nidx});
+            this.volumes[i]=mesh;
         }
         sheet.width=sheet.height=0;
         gl.bindVertexArray(null);
-        gl.clearColor(.03,.025,.018,1);
     }
     scene(im){
         if(im===this.bg)return;
@@ -125,15 +138,17 @@ class Hardware {
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LESS);
         gl.useProgram(this.grill.p);u=this.grill.u;
+        this.menu(s[39]);
         gl.bindTexture(gl.TEXTURE_2D,this.food);
         gl.uniform1f(u.ratio,vertical?b.h/b.w:b.w/b.h);
         gl.uniform4fv(u.board,size);gl.uniform1f(u.portrait,+vertical);
         gl.uniform1f(u.vertical,+vertical);gl.uniform1f(u.stageTime,still?0:t);
-        gl.uniform1f(u.seasoning,s[22]);gl.uniform1f(u.speed,limit(s[10]*1.6));
+        gl.uniform1f(u.dish,s[39]);gl.uniform1f(u.seasoning,s[22]);gl.uniform1f(u.speed,limit(s[10]*1.6));
         for(let i=0;i<3;i++) {
             const l=lanes[i];
             if(!l.visible||l.fade<.018) continue;
-            const obj=this.volumes[l.tex];
+            const obj=this.volumes[foodRow(s[39],l.tex)];
+            gl.uniform1f(u.variation,s[39]?l.tex:0);
             if(l.fade<.996){
                 gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
             }else gl.disable(gl.BLEND);
@@ -202,7 +217,8 @@ class Software {
             c.shadowOffsetY=W*.025;c.shadowBlur=W*.027;c.shadowColor='rgba(0,0,0,.94)';
             if(l.angle>Math.PI/2)c.scale(1,-1);
             if('filter'in c)c.filter=(s[22]===1?'hue-rotate(-11deg) saturate(1.38) ':s[22]===2?'sepia(.19) saturate(1.25) ':'')+'saturate('+(.71+l.cook*.32)+') brightness('+(1.1-l.cook*.16-l.charred*.62)+')';
-            c.drawImage(this.art.grill,0,1024/3*l.tex,1536,1024/3,-W*.437,-hh*.5,W*.874,hh);
+            if(s[39]&&l.tex)c.scale(l.tex===1?-1:1,l.tex===2?-1:1);
+            c.drawImage(this.art[atlasKey(s[39])],0,1024/3*foodRow(s[39],l.tex),1536,1024/3,-W*.437,-hh*.5,W*.874,hh);
             c.restore();
         }
         c.restore();
@@ -217,7 +233,7 @@ function chooseRenderer(canvas,images,wasm,changed) {
         const copy=canvas.cloneNode(false);
         canvas.replaceWith(copy); canvas=copy;
         const lost=renderer?.gl?.getExtension('WEBGL_lose_context');
-        renderer=new Software(canvas,images);if(zoneArt>=0)renderer.scene(images[venues[zoneArt].art]);
+        renderer=new Software(canvas,images);if(images[zoneArt])renderer.scene(images[zoneArt]);
         lost?.loseContext();
         canvas.dataset.backend='Canvas 2D';changed(canvas);
     };

@@ -106,16 +106,13 @@ function startVisit(){
     active={visit:v,o:v,priorMode:mode,shield:+shieldReady(),sauce:0,loyalty:0};
     mode=0;
     closePanel(false);
-    if(zoneArt!==v.venue){
-        zoneArt=v.venue;
-        renderer().scene?.(photos[venues[zoneArt].art]);
-    }
     launchOrder();
 }
 function nextOrder(){
-    const guest=active?.visit;
+    const guest=active?.visit,banquet=active?.o.courses&&active.o.index;
     home();
-    if(guest)openGuest();
+    if(banquet!==undefined)openFeasts(banquet);
+    else if(guest)openGuest();
     else openPrep();
 }
 function visitSignal(name,i){
