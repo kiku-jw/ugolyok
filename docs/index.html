@@ -1146,7 +1146,7 @@ const SHADERS = {"skewer.frag": "#version 300 es\nprecision highp float;\nin vec
 let offlineReady=false,installerFailed=!('serviceWorker' in navigator);
 async function readGame(res){
     if(!res.body?.getReader)return res.arrayBuffer();
-    const reader=res.body.getReader(),out=new Uint8Array(Number('12570593'));
+    const reader=res.body.getReader(),out=new Uint8Array(Number('13951428'));
     const bar=$('loadMeter');
     bar.max=out.length;bar.value=0;
     let pos=0;
@@ -1161,7 +1161,7 @@ async function readGame(res){
     return out.buffer;
 }
 async function fetchGame(){
-    const res=await fetch('./game.bin?v=cddb9c375bcbcc5d');
+    const res=await fetch('./game.bin?v=6f2d1ee10aaae754');
     if(!res.ok)throw Error('Game download: '+res.status);
     const buffer=await readGame(res), size=new DataView(buffer).getUint32(0,true);
     const list=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,size)));
@@ -1712,11 +1712,11 @@ const Guestbook=(()=>{
          'Помнишь снимок с искрами? Висит у меня в студии.',
          'Сегодня снимаю всю команду. Уголёк, смотри в объектив!',
          'Дарю свою первую камеру. Лови момент!'],
-        ['Лада','Лыжница','Снежный шар',
+        ['Лада','Лыжница','Миниатюрные лыжи',
          'С утра на склоне. Можно мне с самой хрустящей корочкой?',
          'Твой шашлык стал нашей традицией после спуска.',
          'Сегодня финишировали все. Отпразднуем у тебя!',
-         'Смотри, в шаре наш самый высокий склон.'],
+         'Смотри, точь-в-точь мои лыжи, только маленькие!'],
         ['Потап','Проводник','Фонарь',
          'Спустились с перевала. Угли ещё горячие?',
          'В этот раз шли до темноты. Нас выручил твой огонёк.',
@@ -1831,7 +1831,7 @@ const Restaurant=(()=>{
     }));
     const feasts=[
         ['Открытие зала',[1,3,4],6,5,4,3],
-        ['День рождения',[3,5,7],7,7,4,5],
+        ['Семейный ужин',[3,5,7],7,7,4,5],
         ['Ужин у озера',[8,6,1],8,8,6,7],
         ['Свадьба',[6,4,9],9,10,6,9],
         ['Визит критика',[7,8,9],9,12,7,11]

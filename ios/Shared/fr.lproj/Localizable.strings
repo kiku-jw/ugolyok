@@ -146,7 +146,7 @@
 "Большой зал  /  +5 за шампур" = "Grande salle  /  +5 par brochette";
 "Золотой шеф" = "Chef en or";
 "Собери пять банкетов" = "Organise cinq banquets";
-"Три подачи из разных блюд. В конце тебя ждёт праздничная форма для Уголька." = "Sers trois plats différents à chaque banquet. Une tenue de fête attend Ember à la fin.";
+"На каждом банкете подай три разных блюда. За все пять получишь золотую форму шефа для Уголька." = "Sers trois plats différents à chaque banquet. Réussis les cinq pour offrir à Ember sa tenue de chef en or.";
 "Банкеты  %1$@/5" = "Banquets  %1$@/5";
 "Новое место  /  %1$@ из 5" = "Nouveau lieu  /  %1$@ sur 5";
 "Теперь +%1$@ за каждый шампур" = "Désormais +%1$@ par brochette";
@@ -393,7 +393,7 @@
 "Стейк в гранате" = "Steak à la grenade";
 "Зона на 20% уже." = "Zone réduite de 20 %.";
 "Открытие зала" = "Soirée d’ouverture";
-"День рождения" = "Anniversaire";
+"Семейный ужин" = "Dîner en famille";
 "Ужин у озера" = "Dîner au bord du lac";
 "Свадьба" = "Mariage";
 "Визит критика" = "Visite du critique";
@@ -442,11 +442,11 @@
 "Дарю свою первую камеру. Лови момент!" = "Je t’offre mon premier appareil. Saisis l’instant !";
 "Лада" = "Lada";
 "Лыжница" = "Skieuse";
-"Снежный шар" = "Boule à neige";
+"Миниатюрные лыжи" = "Skis miniatures";
 "С утра на склоне. Можно мне с самой хрустящей корочкой?" = "Je skie depuis l’aube. La brochette la plus croustillante pour moi ?";
 "Твой шашлык стал нашей традицией после спуска." = "Tes brochettes sont devenues notre rituel après le ski.";
 "Сегодня финишировали все. Отпразднуем у тебя!" = "Tout le monde a franchi la ligne aujourd’hui. On fête ça chez toi !";
-"Смотри, в шаре наш самый высокий склон." = "Regarde, notre plus haute piste est dans la boule.";
+"Смотри, точь-в-точь мои лыжи, только маленькие!" = "Regarde, ce sont mes skis en tout petit !";
 "Потап" = "Potap";
 "Проводник" = "Guide de montagne";
 "Фонарь" = "Lanterne";

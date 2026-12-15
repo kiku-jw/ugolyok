@@ -146,7 +146,7 @@
 "Большой зал  /  +5 за шампур" = "Grand hall  /  +5 per skewer";
 "Золотой шеф" = "Golden chef";
 "Собери пять банкетов" = "Host five banquets";
-"Три подачи из разных блюд. В конце тебя ждёт праздничная форма для Уголька." = "Serve three different courses at each banquet. Earn a special outfit for Ember at the end.";
+"На каждом банкете подай три разных блюда. За все пять получишь золотую форму шефа для Уголька." = "Serve three different dishes at each banquet. Complete all five to earn the golden chef’s outfit for Ember.";
 "Банкеты  %1$@/5" = "Banquets  %1$@/5";
 "Новое место  /  %1$@ из 5" = "New spot  /  %1$@ of 5";
 "Теперь +%1$@ за каждый шампур" = "Now earn +%1$@ per skewer";
@@ -393,7 +393,7 @@
 "Стейк в гранате" = "Pomegranate steak";
 "Зона на 20% уже." = "The zone is 20% narrower.";
 "Открытие зала" = "Opening night";
-"День рождения" = "Birthday";
+"Семейный ужин" = "Family dinner";
 "Ужин у озера" = "Lakeside dinner";
 "Свадьба" = "Wedding";
 "Визит критика" = "The food critic";
@@ -442,11 +442,11 @@
 "Дарю свою первую камеру. Лови момент!" = "My first camera is yours. Catch the moment!";
 "Лада" = "Lada";
 "Лыжница" = "Skier";
-"Снежный шар" = "Snow globe";
+"Миниатюрные лыжи" = "Miniature skis";
 "С утра на склоне. Можно мне с самой хрустящей корочкой?" = "I’ve been skiing since dawn. Can I get the crispiest one?";
 "Твой шашлык стал нашей традицией после спуска." = "Your skewers are our après-ski tradition now.";
 "Сегодня финишировали все. Отпразднуем у тебя!" = "Everyone crossed the finish line today. We’re celebrating here!";
-"Смотри, в шаре наш самый высокий склон." = "Look, our highest slope is in the snow globe.";
+"Смотри, точь-в-точь мои лыжи, только маленькие!" = "Look, they’re just like my skis, only smaller!";
 "Потап" = "Potap";
 "Проводник" = "Mountain guide";
 "Фонарь" = "Lantern";

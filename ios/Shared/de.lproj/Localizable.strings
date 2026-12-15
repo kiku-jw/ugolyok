@@ -146,7 +146,7 @@
 "Большой зал  /  +5 за шампур" = "Festsaal  /  +5 pro Spieß";
 "Золотой шеф" = "Goldkoch";
 "Собери пять банкетов" = "Veranstalte fünf Feste";
-"Три подачи из разных блюд. В конце тебя ждёт праздничная форма для Уголька." = "Serviere bei jedem Fest drei verschiedene Gänge. Zum Schluss gibt es ein festliches Outfit für Ember.";
+"На каждом банкете подай три разных блюда. За все пять получишь золотую форму шефа для Уголька." = "Serviere bei jedem Fest drei verschiedene Gerichte. Nach allen fünf bekommt Ember die goldene Kochjacke.";
 "Банкеты  %1$@/5" = "Feste  %1$@/5";
 "Новое место  /  %1$@ из 5" = "Neuer Standort  /  %1$@ von 5";
 "Теперь +%1$@ за каждый шампур" = "Ab jetzt +%1$@ pro Spieß";
@@ -393,7 +393,7 @@
 "Стейк в гранате" = "Granatapfelsteak";
 "Зона на 20% уже." = "Zone 20 % schmaler.";
 "Открытие зала" = "Eröffnungsabend";
-"День рождения" = "Geburtstag";
+"Семейный ужин" = "Familienessen";
 "Ужин у озера" = "Abendessen am See";
 "Свадьба" = "Hochzeit";
 "Визит критика" = "Der Restaurantkritiker";
@@ -442,11 +442,11 @@
 "Дарю свою первую камеру. Лови момент!" = "Hier ist meine erste Kamera für dich. Fang den Moment ein!";
 "Лада" = "Lada";
 "Лыжница" = "Skifahrerin";
-"Снежный шар" = "Schneekugel";
+"Миниатюрные лыжи" = "Miniaturski";
 "С утра на склоне. Можно мне с самой хрустящей корочкой?" = "Seit heute früh auf der Piste. Für mich bitte den knusprigsten Spieß!";
 "Твой шашлык стал нашей традицией после спуска." = "Deine Spieße gehören für uns nach jeder Abfahrt dazu.";
 "Сегодня финишировали все. Отпразднуем у тебя!" = "Heute sind alle ins Ziel gekommen. Wir feiern bei dir!";
-"Смотри, в шаре наш самый высокий склон." = "Schau, in der Kugel ist unsere höchste Piste.";
+"Смотри, точь-в-точь мои лыжи, только маленькие!" = "Schau mal, genau wie meine Ski, nur kleiner!";
 "Потап" = "Potap";
 "Проводник" = "Bergführer";
 "Фонарь" = "Laterne";

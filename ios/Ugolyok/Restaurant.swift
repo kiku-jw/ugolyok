@@ -100,7 +100,7 @@ struct GrowthView: View {
                 VStack(alignment: .leading, spacing: 9) {
                     Tagline(tr("Большой зал  /  +5 за шампур"))
                     Text(game.house.dinners == 5 ? tr("Золотой шеф") : tr("Собери пять банкетов")).font(.round(21, .heavy))
-                    Note(tr("Три подачи из разных блюд. В конце тебя ждёт праздничная форма для Уголька."))
+                    Note(tr("На каждом банкете подай три разных блюда. За все пять получишь золотую форму шефа для Уголька."))
                     Primary(tr("Банкеты  %1$@/5", game.house.dinners), system: "fork.knife", compact: true) {
                         game.go(.feasts)
                     }
