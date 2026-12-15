@@ -6,17 +6,17 @@ struct LakeView: View {
 
     private var suggestion: (line: String, page: Page) {
         let pet = game.player.pet
-        if pet.nap > 0 { return ("Ещё пять\nминут…", .pet) }
-        if game.state.ready { return ("Пора\nрасширяться!", .house) }
-        if pet.food < 50 { return ("Угости\nугольком!", .pet) }
-        if pet.clean < 50 { return ("Смоем\nзолу?", .pet) }
-        if pet.rest < 50 { return ("Я бы\nвздремнул…", .pet) }
-        if game.player.plays == 0 { return ("Я \(pet.name).\nЗажжём?", .prepare(.level, 0)) }
-        if game.state.today.tier == 0 { return ("\(game.state.today.name)\nуже здесь!", .guest) }
+        if pet.nap > 0 { return (tr("Ещё пять\nминут…"), .pet) }
+        if game.state.ready { return (tr("Пора\nрасширяться!"), .house) }
+        if pet.food < 50 { return (tr("Угости\nугольком!"), .pet) }
+        if pet.clean < 50 { return (tr("Смоем\nзолу?"), .pet) }
+        if pet.rest < 50 { return (tr("Я бы\nвздремнул…"), .pet) }
+        if game.player.plays == 0 { return (tr("Я %1$@.\nЗажжём?", pet.name), .prepare(.level, 0)) }
+        if game.state.today.tier == 0 { return (tr("%1$@\nуже здесь!", game.state.today.name), .guest) }
         if game.state.today.tier == 1 && game.state.today.old != true {
-            return ("Поборемся\nза +15?", .guest)
+            return (tr("Поборемся\nза +15?"), .guest)
         }
-        return ("Завтра зайдёт\n\(game.menu.guests[game.state.tomorrow].name)!", .guest)
+        return (tr("Завтра зайдёт\n%1$@!", game.menu.guests[game.state.tomorrow].name), .guest)
     }
 
     var body: some View {
@@ -48,7 +48,7 @@ struct LakeView: View {
                                 .background(Color.gold, in: RoundedRectangle(cornerRadius: 10))
                                 .rotationEffect(.degrees(-7))
                             VStack(alignment: .leading, spacing: 2) {
-                                Tagline(feast == nil ? game.menu.venues[game.level.venue].name : "Банкет в зале")
+                                Tagline(feast == nil ? game.menu.venues[game.level.venue].name : tr("Банкет в зале"))
                                 Text(feast?.name ?? game.level.name).font(.round(14, .black))
                                     .lineLimit(1).minimumScaleFactor(0.72)
                             }
@@ -56,31 +56,31 @@ struct LakeView: View {
                     }.accessibilityIdentifier("current-level")
                     Spacer(minLength: 2)
                     Button { game.open(.shop(0)) } label: { Wallet(amount: game.player.money) }
-                    RoundIcon("gearshape.fill", "Настройки и сохранения") { game.open(.settings) }
+                    RoundIcon("gearshape.fill", tr("Настройки и сохранения")) { game.open(.settings) }
                         .accessibilityIdentifier("settings")
                     SoundButton()
                 }
                 .shadow(color: .black.opacity(0.48), radius: 3, y: 2)
                 .padding(.horizontal, w*0.043).position(x: w*0.5, y: top + (small ? 26 : 30))
                 .frame(width: w)
-                Image("HeatLogo").resizable().scaledToFit()
+                GrillMark()
                     .frame(width: min(w*0.54, h*0.26), height: h*0.203)
                     .shadow(color: .black.opacity(0.59), radius: 9, y: 5)
                     .position(x: w*0.356, y: max(h*0.205, top+55+h*0.103))
-                    .accessibilityLabel("Держи жар")
+                    .accessibilityLabel(tr("Держи жар"))
                 if game.player.book.display >= 0 {
                     Button { game.open(.album) } label: {
                         Sprite("gifts", game.player.book.display).shadow(color: .black.opacity(0.6), radius: 8, y: 7)
                     }
                     .frame(width: w*0.22, height: w*0.22).position(x: w*0.258, y: h*0.637)
-                    .accessibilityLabel("Сувенир на прилавке")
+                    .accessibilityLabel(tr("Сувенир на прилавке"))
                 }
                 Button { game.open(.pet) } label: {
                     Mascot(art: game.state.suit, pose: game.player.pet.pose, animate: true)
                 }
                 .frame(width: petWidth, height: petWidth)
                 .position(x: w*0.664, y: h*0.562)
-                .accessibilityLabel("Забота о питомце \(game.player.pet.name)")
+                .accessibilityLabel(tr("Забота о питомце %1$@", game.player.pet.name))
                 Button { game.open(hint.page) } label: {
                     Text(hint.line).font(.round(min(w*0.037, 17), .black)).multilineTextAlignment(.center)
                         .foregroundStyle(Color.ink).lineLimit(2).minimumScaleFactor(0.77)
@@ -97,22 +97,22 @@ struct LakeView: View {
                     if let message = game.permanentError {
                         Button(message) { game.open(.settings) }.foregroundStyle(Color.gold).font(.round(13))
                     }
-                    Primary(game.house.tier == 4 ? "К банкетам" : "К мангалу", compact: small) { game.openMain() }
+                    Primary(game.house.tier == 4 ? tr("К банкетам") : tr("К мангалу"), compact: small) { game.openMain() }
                         .frame(width: w * 0.735).accessibilityIdentifier("cook")
                     Button { game.open(.house) } label: {
                         HStack(spacing: 6) {
                             Text(game.title).lineLimit(1)
                             Text("·").foregroundStyle(Color.gold)
-                            Text(game.house.tier == 4 ? "Банкеты \(game.house.dinners)/5" : "Уровень \(game.player.at+1) из 12")
+                            Text(game.house.tier == 4 ? tr("Банкеты %1$@/5", game.house.dinners) : tr("Уровень %1$@ из 12", game.player.at+1))
                                 .lineLimit(1)
                         }.font(.round(small ? 13 : 15, .heavy)).minimumScaleFactor(0.8)
                             .shadow(color: .black, radius: 3)
                     }
                     HStack(spacing: w*0.013) {
-                        tab("Моё дело", "house", .house, hot: game.state.ready) { Item(0, small ? 30 : 36) }
-                        tab("Уровни", "levels", .levels) { Item(1, small ? 30 : 36) }
-                        tab("Магазин", "shop", .shop(0)) { Item(14, small ? 30 : 36) }
-                        tab("Гость дня", "guest", .guest, hot: game.state.today.tier == 0) {
+                        tab(tr("Моё дело"), "house", .house, hot: game.state.ready) { Item(0, small ? 30 : 36) }
+                        tab(tr("Уровни"), "levels", .levels) { Item(1, small ? 30 : 36) }
+                        tab(tr("Магазин"), "shop", .shop(0)) { Item(14, small ? 30 : 36) }
+                        tab(tr("Гость дня"), "guest", .guest, hot: game.state.today.tier == 0) {
                             Sprite("guests", game.state.today.guest?.i ?? 0)
                                 .frame(width: small ? 30 : 36, height: small ? 30 : 36)
                         }
@@ -153,7 +153,7 @@ struct SoundButton: View {
     @Environment(Game.self) private var game
     var body: some View {
         RoundIcon(game.preferences.sound ? "speaker.wave.2.fill" : "speaker.slash.fill",
-                  game.preferences.sound ? "Выключить звук" : "Включить звук") {
+                  game.preferences.sound ? tr("Выключить звук") : tr("Включить звук")) {
             game.preferences.sound.toggle()
             game.updateSettings()
             game.sound.play("tick")

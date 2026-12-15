@@ -1,12 +1,31 @@
 import AVFoundation
 
-// The original game mix contains a seamless groove and nine one-shots. Its
-// cue sheet uses seconds, independent of the current output sample rate.
+// Opening an audio route and decoding the sample bank may block. Keep all
+// engine work on the same queue so a pause always follows preceding sounds.
 @MainActor
 final class Soundboard {
-    private let engine = AVAudioEngine()
-    private let loop = AVAudioPlayerNode()
-    private let effects = (0..<5).map { _ in AVAudioPlayerNode() }
+    private let queue = DispatchQueue(label: "Ugolyok.Sound", qos: .userInitiated)
+    private let mixer = Mixer()
+    var enabled = true {
+        didSet {
+            let change = enabled
+            queue.async { [mixer] in mixer.enabled = change }
+        }
+    }
+
+    func start() { queue.async { [mixer] in mixer.start() } }
+    func play(_ key: String, gain: Float = 0.7, lane: Int = 1) {
+        queue.async { [mixer] in mixer.play(key, gain: gain, lane: lane) }
+    }
+    func end() { queue.async { [mixer] in mixer.end() } }
+    func suspend() { queue.async { [mixer] in mixer.suspend() } }
+}
+
+// Confined to Soundboard.queue, including initial creation of the audio nodes.
+private final class Mixer: @unchecked Sendable {
+    private lazy var engine = AVAudioEngine()
+    private lazy var loop = AVAudioPlayerNode()
+    private lazy var effects = (0..<5).map { _ in AVAudioPlayerNode() }
     private var cue: [String: AVAudioPCMBuffer] = [:]
     private var index = 0
     private var looping = false

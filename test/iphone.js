@@ -31,9 +31,15 @@ for (const bad of ['', '<script>', 'null', '{}', '{"v":2}']) {
 }
 assert.equal(change('expand', 1).player.house.tier, 0);
 assert.equal(change('dish', 9).player.house.dish, 0);
-assert.equal(change('buy', 'wood', 3).player.money, 49);
+const purchase = change('buy', 'wood', 3);
+assert.equal(purchase.player.money, 49);
+assert.equal(purchase.bought, 'wood');
+assert.equal(change('buy', 'wood', 9).bought, undefined);
 assert.equal(change('use','shield').player.stock.shield, 1);
-assert.equal(change('care', 'wood').player.stock.wood, 4);
+const care = change('care', 'wood');
+assert.equal(care.player.stock.wood, 4);
+assert.equal(care.affection, 5);
+assert.equal(care.note, 'Обожаю вишню!');
 change('title', 'Три уголька');
 change('pet', 'Искорка');
 const stats = rounds => JSON.stringify({

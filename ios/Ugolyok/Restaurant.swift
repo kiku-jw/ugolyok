@@ -4,13 +4,13 @@ struct GrowthView: View {
     @Environment(Game.self) private var game
     @State private var confirm = false
     var body: some View {
-        Header("Моё дело  /  \(game.house.tier + 1) из 5", game.title) {
+        Header(tr("Моё дело  /  %1$@ из 5", game.house.tier + 1), game.title) {
             ZStack(alignment: .bottomLeading) {
                 ArtFill(game.place.art)
                 LinearGradient(colors: [.clear, .black.opacity(0.87)], startPoint: .center, endPoint: .bottom)
                 HStack(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Tagline("Сейчас  ·  \(game.place.short)")
+                        Tagline(tr("Сейчас  ·  %1$@", game.place.short))
                         Text(game.place.story).font(.round(15, .heavy)).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer()
@@ -32,8 +32,8 @@ struct GrowthView: View {
                     HStack(spacing: 6) {
                         Plate(game.house.dish, radius: 9).frame(width: 41, height: 41)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Рецепты").font(.round(15, .black))
-                            Text("\(game.house.learned) из 10").font(.round(12)).foregroundStyle(Color.gold)
+                            Text(tr("Рецепты")).font(.round(15, .black))
+                            Text(tr("%1$@ из 10", game.house.learned)).font(.round(12)).foregroundStyle(Color.gold)
                         }
                         Spacer(minLength: 0)
                     }.card(padding: 9, radius: 13)
@@ -41,7 +41,7 @@ struct GrowthView: View {
                 Button { game.go(.personalise) } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "paintbrush.pointed.fill").foregroundStyle(Color.gold)
-                        Text("Настроить").lineLimit(1).minimumScaleFactor(0.74)
+                        Text(tr("Настроить")).lineLimit(1).minimumScaleFactor(0.74)
                     }.frame(maxWidth: .infinity, minHeight: 41).card(padding: 9, radius: 13)
                 }.accessibilityIdentifier("personalise")
             }
@@ -49,7 +49,7 @@ struct GrowthView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 5) {
-                            Tagline("Следующая остановка")
+                            Tagline(tr("Следующая остановка"))
                             Text(next.name).font(.round(21, .heavy))
                             Note(next.story)
                         }
@@ -63,30 +63,30 @@ struct GrowthView: View {
                         }
                         Text(dishes.map(\.name).joined(separator: "\n")).font(.round(13, .heavy))
                         Spacer(minLength: 0)
-                        Text("+\(next.tips) чаевых\nза шампур")
+                        Text(tr("+%1$@ чаевых\nза шампур", next.tips))
                             .font(.round(12, .bold)).multilineTextAlignment(.trailing).foregroundStyle(Color.gold)
                     }
                     VStack(spacing: 8) {
-                        condition("Уровни", game.player.cleared, next.level)
+                        condition(tr("Уровни"), game.player.cleared, next.level)
                         if next.menu > 0 {
-                            condition("Разных блюд", game.house.learned, next.menu)
+                            condition(tr("Разных блюд"), game.house.learned, next.menu)
                         }
-                        condition("Монеты", game.player.money, next.cost)
+                        condition(tr("Монеты"), game.player.money, next.cost)
                     }
                     if game.state.ready {
-                        Primary("Открыть за \(next.cost)", system: "sparkles", compact: true) {
+                        Primary(tr("Открыть за %1$@", next.cost), system: "sparkles", compact: true) {
                             confirm = true
                         }.accessibilityIdentifier("expand")
                     } else if game.house.learned < next.menu {
-                        LinkButton("Приготовить другое блюдо") { game.go(.book) }
+                        LinkButton(tr("Приготовить другое блюдо")) { game.go(.book) }
                     } else {
-                        LinkButton("К следующему заказу") { game.go(.prepare(.level, 0)) }
+                        LinkButton(tr("К следующему заказу")) { game.go(.prepare(.level, 0)) }
                     }
                 }
                 .card(game.state.ready)
-                .confirmationDialog("Открыть «\(next.name)» за \(next.cost) монет?",
+                .confirmationDialog(tr("Открыть «%1$@» за %2$@ монет?", next.name, next.cost),
                                     isPresented: $confirm, titleVisibility: .visible) {
-                    Button("Подтвердить покупку") {
+                    Button(tr("Подтвердить покупку")) {
                         game.update("expand", next.i)
                         if game.house.tier == next.i {
                             game.sound.play("finish", gain: 0.7)
@@ -94,14 +94,14 @@ struct GrowthView: View {
                             game.go(.opening(next.i))
                         }
                     }
-                    Button("Позже", role: .cancel) {}
+                    Button(tr("Позже"), role: .cancel) {}
                 }
             } else {
                 VStack(alignment: .leading, spacing: 9) {
-                    Tagline("Большой зал  /  +5 за шампур")
-                    Text(game.house.dinners == 5 ? "Золотой шеф" : "Собери пять банкетов").font(.round(21, .heavy))
-                    Note("Три подачи из разных блюд. В конце тебя ждёт праздничная форма для Уголька.")
-                    Primary("Банкеты  \(game.house.dinners)/5", system: "fork.knife", compact: true) {
+                    Tagline(tr("Большой зал  /  +5 за шампур"))
+                    Text(game.house.dinners == 5 ? tr("Золотой шеф") : tr("Собери пять банкетов")).font(.round(21, .heavy))
+                    Note(tr("Три подачи из разных блюд. В конце тебя ждёт праздничная форма для Уголька."))
+                    Primary(tr("Банкеты  %1$@/5", game.house.dinners), system: "fork.knife", compact: true) {
                         game.go(.feasts)
                     }
                 }.card(true)
@@ -126,22 +126,22 @@ struct OpeningView: View {
     let index: Int
     var body: some View {
         let place = game.menu.places[index]
-        Header("Новое место  /  \(index+1) из 5", place.name) {
+        Header(tr("Новое место  /  %1$@ из 5", index+1), place.name) {
             ZStack(alignment: .bottomTrailing) {
                 ArtFill(place.art, x: 0.59)
                 Mascot(art: game.state.suit, pose: 1, animate: true)
                     .frame(width: 147, height: 147).padding(.trailing, 19)
             }.frame(height: 255).clipShape(RoundedRectangle(cornerRadius: 20))
-            Text("Теперь +\(place.tips) за каждый шампур").font(.round(19, .black)).foregroundStyle(Color.gold)
+            Text(tr("Теперь +%1$@ за каждый шампур", place.tips)).font(.round(19, .black)).foregroundStyle(Color.gold)
             Note(place.story)
             ForEach(game.menu.dishes.filter { $0.tier == index }, id: \.i) { dish in
                 Button {
                     game.update("dish", dish.i)
                     game.tap()
                     game.go(.prepare(.level, 0))
-                } label: { DishTile(dish: dish, hint: "Приготовить", selected: game.house.dish == dish.i) }
+                } label: { DishTile(dish: dish, hint: tr("Приготовить"), selected: game.house.dish == dish.i) }
             }
-            Primary(index == 4 ? "К банкетам" : "К мангалу") { game.openMain() }
+            Primary(index == 4 ? tr("К банкетам") : tr("К мангалу")) { game.openMain() }
                 .accessibilityIdentifier("opening-done")
         }
     }
@@ -175,13 +175,13 @@ struct RecipesView: View {
     func subtitle(_ d: Dish) -> String {
         if d.tier > game.house.tier { return game.menu.places[d.tier].name }
         let wins = game.house.wins[d.i]
-        return [wins >= 3 ? "Фирменное +2" : "Победы \(wins)/3", d.reward]
+        return [wins >= 3 ? tr("Фирменное +2") : tr("Победы %1$@/3", wins), d.reward]
             .filter { !$0.isEmpty }.joined(separator: "  ·  ")
     }
 
     var body: some View {
-        Header("Моё дело  /  \(game.house.learned) из 10", "Рецепты") {
-            Note("Выполни заказ с новым блюдом, чтобы освоить его. После трёх побед оно станет фирменным и принесёт ещё 2 монеты за каждый шампур.")
+        Header(tr("Моё дело  /  %1$@ из 10", game.house.learned), tr("Рецепты")) {
+            Note(tr("Выполни заказ с новым блюдом, чтобы освоить его. После трёх побед оно станет фирменным и принесёт ещё 2 монеты за каждый шампур."))
             ForEach(game.menu.dishes, id: \.i) { dish in
                 let locked = dish.tier > game.house.tier
                 Button {
@@ -205,7 +205,7 @@ struct PersonaliseView: View {
     @State private var name = ""
     @FocusState private var typing: Bool
     var body: some View {
-        Header("Моё дело", "Вывеска и форма") {
+        Header(tr("Моё дело"), tr("Вывеска и форма")) {
             ZStack(alignment: .bottomLeading) {
                 ArtFill(game.place.art, x: 0.59)
                 HStack(alignment: .bottom) {
@@ -217,19 +217,19 @@ struct PersonaliseView: View {
                 }.padding(14)
             }.frame(height: 202).clipShape(RoundedRectangle(cornerRadius: 19))
             HStack {
-                TextField("Название заведения", text: $name)
+                TextField(tr("Название заведения"), text: $name)
                     .focused($typing).textInputAutocapitalization(.words)
                     .autocorrectionDisabled().submitLabel(.done)
                     .onSubmit(save).accessibilityIdentifier("house-name")
                     .onChange(of: name) { _, value in name = String(value.prefix(18)) }
-                LinkButton("Готово", system: "checkmark", action: save)
+                LinkButton(tr("Готово"), system: "checkmark", action: save)
             }.card(padding: 10)
-            Tagline("Форма для \(game.player.pet.name)")
+            Tagline(tr("Форма для %1$@", game.player.pet.name))
             Button {
                 game.update("suit", -1)
             } label: {
                 HStack {
-                    Text("Менять при расширении")
+                    Text(tr("Менять при расширении"))
                     Spacer()
                     Image(systemName: game.house.suit == -1 ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(Color.gold)
@@ -242,8 +242,8 @@ struct PersonaliseView: View {
                         VStack(spacing: 3) {
                             Mascot(art: suit.art, pose: 1).frame(height: 108)
                             Text(suit.name).font(.round(15, .black))
-                            Text(owned ? (game.state.suit == suit.art ? "На мне" : "Надеть") :
-                                    (suit.i == 4 ? "Пять банкетов" : game.menu.places[suit.tier].name))
+                            Text(owned ? (game.state.suit == suit.art ? tr("На мне") : tr("Надеть")) :
+                                    (suit.i == 4 ? tr("Пять банкетов") : game.menu.places[suit.tier].name))
                                 .font(.round(12)).foregroundStyle(Color.gold).lineLimit(1).minimumScaleFactor(0.8)
                         }
                         .frame(maxWidth: .infinity)
@@ -258,6 +258,6 @@ struct PersonaliseView: View {
         game.update("title", name)
         name = game.house.title
         typing = false
-        game.notify("Вывеска обновлена")
+        game.notify(tr("Вывеска обновлена"))
     }
 }

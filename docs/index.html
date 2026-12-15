@@ -2002,28 +2002,32 @@ const friendship=['Знакомые','Друзья','Напарники','Нер
 const heartBonus=[15,20,25,30];
 const bonus=u=>happy(u.pet)?heartBonus[petRank(u.pet)]:0;
 function care(u,what,now=Date.now()){
+    const {note,affection}=careResult(u,what,now);
+    return affection ? note+'  +'+affection+' к дружбе' : note;
+}
+function careResult(u,what,now=Date.now()){
     age(u,now);
     const b=u.pet;
     let affection=0;
     if(what==='nap'){
-        if(b.nap){b.nap=0;return 'Доброе утро!';}
-        if(b.rest>=99.5)return 'Уже выспался!';
-        b.nap=now+napTime;return 'Тихо, я сплю…';
+        if(b.nap){b.nap=0;return {note:'Доброе утро!'};}
+        if(b.rest>=99.5)return {note:'Уже выспался!'};
+        b.nap=now+napTime;return {note:'Тихо, я сплю…'};
     }
-    if(b.nap)return 'Сначала разбуди меня';
+    if(b.nap)return {note:'Сначала разбуди меня'};
     if(what==='wood'){
-        if(!u.stock.wood)return 'Дрова есть в магазине';
-        if(b.food>=99.5&&b.rest>=99.5)return 'Я сыт и полон сил!';
+        if(!u.stock.wood)return {note:'Дрова есть в магазине'};
+        if(b.food>=99.5&&b.rest>=99.5)return {note:'Я сыт и полон сил!'};
         u.stock.wood--;b.food=Math.min(100,b.food+55);b.rest=Math.min(100,b.rest+20);affection=5;
     } else if(what==='eat'){
-        if(b.food>=99.5)return 'Я уже сыт!';
+        if(b.food>=99.5)return {note:'Я уже сыт!'};
         b.food=Math.min(100,b.food+30);affection=2;
     } else if(what==='wash'){
-        if(b.clean>=99.5)return 'Я уже чистый!';
+        if(b.clean>=99.5)return {note:'Я уже чистый!'};
         b.clean=100;affection=3;
     }
     b.bond=Math.min(9999,b.bond+affection);
-    return (what==='wash'?'Снова чистый!':what==='wood'?'Обожаю вишню!':'Вкусно!')+'  +'+affection+' к дружбе';
+    return {note:what==='wash'?'Снова чистый!':what==='wood'?'Обожаю вишню!':'Вкусно!',affection};
 }
 function buy(u,key,n=1){
     const it=Object.hasOwn(pantry,key)?pantry[key]:null;

@@ -169,7 +169,7 @@ struct Wallet: View {
         .foregroundStyle(Color.gold).padding(.leading, 7).padding(.trailing, 12).frame(minHeight: 37)
         .background(.black.opacity(0.4), in: Capsule())
         .overlay(Capsule().strokeBorder(Color.paper.opacity(0.21)))
-        .accessibilityElement(children: .ignore).accessibilityLabel("Монет \(amount)")
+        .accessibilityElement(children: .ignore).accessibilityLabel(tr("Монет %1$@", amount))
     }
 }
 
@@ -184,7 +184,7 @@ struct Stars: View {
             }
         }
         .font(.system(size: size, weight: .bold)).accessibilityElement(children: .ignore)
-        .accessibilityLabel("Звёзд \(count) из трёх")
+        .accessibilityLabel(tr("Звёзд %1$@ из трёх", count))
     }
 }
 
@@ -259,7 +259,7 @@ struct Header<Content: View>: View {
         VStack(spacing: 0) {
             HStack(spacing: 7) {
                 if !game.stack.isEmpty {
-                    RoundIcon("chevron.left","Назад") { game.back() }
+                    RoundIcon("chevron.left",tr("Назад")) { game.back() }
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Tagline(eyebrow)
@@ -267,7 +267,7 @@ struct Header<Content: View>: View {
                         .accessibilityAddTraits(.isHeader)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Wallet(amount: game.player.money)
-                RoundIcon("xmark", game.busy ? "Продолжить" : "Закрыть") {
+                RoundIcon("xmark", game.busy ? tr("Продолжить") : tr("Закрыть")) {
                     if game.busy { game.resume() } else { game.page = nil }
                 }.accessibilityIdentifier("close")
             }

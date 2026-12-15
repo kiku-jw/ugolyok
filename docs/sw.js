@@ -2,7 +2,7 @@
 // for the next navigation without reloading a game in progress.
 const scope = self.registration.scope;
 const own = 'ugolyok:' + scope + ':';
-const version = own + '9c1be59b66b6910c';
+const version = own + 'b8c1cabf76347048';
 const entry = new URL('index.html', scope).href;
 const files = ['index.html', 'game.bin?v=cddb9c375bcbcc5d', 'manifest.webmanifest',
                'icon-180.png', 'icon-192.png', 'icon-512.png'].map(s => new URL(s, scope).href);
@@ -13,7 +13,7 @@ self.addEventListener('install', event => {
         // Keep the previous installation playable until the two hashes match.
         try{
             await cache.addAll(files.map(url=>new Request(url,{cache:url.includes('game.bin?')?'default':'reload'})));
-            for(const [i,expected] of ['300285e9d91f7fa5','cddb9c375bcbcc5d'].entries()){
+            for(const [i,expected] of ['68ed92c2927a90d9','cddb9c375bcbcc5d'].entries()){
                 const file=await cache.match(files[i]);
                 const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
                 const actual=Array.from(new Uint8Array(digest,0,8),n=>n.toString(16).padStart(2,'0')).join('');

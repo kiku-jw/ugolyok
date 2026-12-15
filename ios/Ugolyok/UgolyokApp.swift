@@ -14,16 +14,15 @@ struct UgolyokApp: App {
                 if let game {
                     RootView().environment(game)
                 } else if failed {
-                    ContentUnavailableView("Данные игры недоступны", systemImage: "flame",
-                                           description: Text("Закрой игру и попробуй открыть её снова."))
+                    ContentUnavailableView(tr("Данные игры недоступны"), systemImage: "flame",
+                                           description: Text(tr("Закрой игру и попробуй открыть её снова.")))
                 } else {
                     Color.dusk.ignoresSafeArea().overlay {
-                        Image("HeatLogo").resizable().scaledToFit().frame(width: 196)
+                        GrillMark().frame(width: 196, height: 162)
                     }
                 }
             }
             .preferredColorScheme(.dark)
-            .environment(\.locale, Locale(identifier: "ru"))
             .task {
                 guard game == nil else { return }
                 do {
@@ -78,9 +77,9 @@ struct RootView: View {
             .interactiveDismissDisabled(game.busy)
             .preferredColorScheme(.dark)
         }
-        .alert("Сохранения", isPresented: Binding(get: { game.loadWarning != nil },
+        .alert(tr("Сохранения"), isPresented: Binding(get: { game.loadWarning != nil },
                                                    set: { if !$0 { game.loadWarning = nil } })) {
-            Button("Понятно", role: .cancel) {}
+            Button(tr("Понятно"), role: .cancel) {}
         } message: { Text(game.loadWarning ?? "") }
     }
 }

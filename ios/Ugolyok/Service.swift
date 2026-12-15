@@ -10,11 +10,11 @@ struct Lane {
     var late: Bool { live && heat > target + width }
     var label: String {
         switch state {
-        case 0: return "Перевернуть"
-        case 1: return "Переворот"
-        case 2: return "Подать"
-        case 3, 5: return "Подано"
-        default: return "Сгорело"
+        case 0: return tr("Перевернуть")
+        case 1: return tr("Переворот")
+        case 2: return tr("Подать")
+        case 3, 5: return tr("Подано")
+        default: return tr("Сгорело")
         }
     }
 }
@@ -136,7 +136,7 @@ final class Service {
                 game.sound.play(snapshot.film == "season" ? "salt" : "fire")
                 flashes = Array(repeating: "", count: 3)
             case 2, 3:
-                let word = grade == 3 ? "Идеально" : grade == 2 ? "Точно" : "Поздно"
+                let word = grade == 3 ? tr("Идеально") : grade == 2 ? tr("Точно") : tr("Поздно")
                 flash(lane, "\(word)\n+\(points)")
                 sparksBurst(0.204 + 0.296 * Float(lane), 0.45, grade == 3 ? 44 : 22, 0.84)
                 game.sound.play(type == 2 ? "turn" : "serve", lane: lane)
@@ -146,11 +146,11 @@ final class Service {
                     game.update("trained")
                 }
             case 4:
-                flash(lane, "Сгорело")
+                flash(lane, tr("Сгорело"))
                 sparksBurst(0.204 + 0.296 * Float(lane), 0.53, 59, 1.03)
                 game.sound.play("char", lane: lane)
                 game.tap(.heavy)
-            case 5: flash(lane, "Ещё рано"); game.sound.play("close", gain: 0.45, lane: lane)
+            case 5: flash(lane, tr("Ещё рано")); game.sound.play("close", gain: 0.45, lane: lane)
             case 6: game.sound.play("cool")
             case 8: stop(); game.finish(self); return
             case 9:
@@ -159,9 +159,9 @@ final class Service {
             case 10: game.sound.play("close", gain: 0.34, lane: lane)
             case 11:
                 if ticket.kind == .guest { protection = 0 } else { game.update("use", "shield") }
-                game.notify("Щит спас шампур \(lane+1)")
+                game.notify(tr("Щит спас шампур %1$@", lane+1))
                 game.sound.play("cool")
-            case 12: game.notify("\(game.player.pet.name) у мангала на 4,5 с")
+            case 12: game.notify(tr("%1$@ у мангала на 4,5 с", game.player.pet.name))
             case 13: game.sound.play("fire", gain: 0.32)
             default: break
             }
@@ -176,7 +176,7 @@ final class Service {
         }
         if (snapshot.held || assistLane != nil) && UIAccessibility.isVoiceOverRunning {
             let i = assistLane ?? 0
-            let cue = "Шампур \(i+1). \(snapshot.lane(i).label)"
+            let cue = tr("Шампур %1$@. %2$@", i+1, snapshot.lane(i).label)
             if cue != lastAnnouncement {
                 lastAnnouncement = cue
                 UIAccessibility.post(notification: .announcement, argument: cue)
@@ -192,7 +192,7 @@ final class Service {
     func hit(_ i: Int) {
         guard !paused, snapshot.phase == 2 else { return }
         if let target = snapshot.held ? 0 : assistLane, target != i {
-            flash(i, "Сначала №\(target+1)")
+            flash(i, tr("Сначала №%1$@", target+1))
             return
         }
         if touchSpit(Int32(i)) > 0 { assistLane = nil }
@@ -219,7 +219,7 @@ final class Service {
         let free = id == 0 && snapshot.free
         guard (free ? slowHeat() : usePower(Int32(id))) == 1 else { return }
         if !free && id != 1 { game.update("use", id == 0 ? "ice" : "chef") }
-        if id == 1 { game.notify("Щит спасёт один шампур") }
+        if id == 1 { game.notify(tr("Щит спасёт один шампур")) }
         game.tap(.rigid)
         refresh()
     }

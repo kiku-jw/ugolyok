@@ -89,7 +89,7 @@ struct Board: View {
                     Cutaway(name: s.film, animated: true, paused: run.paused)
                     LinearGradient(colors: [.clear, .black.opacity(0.93)], startPoint: .center, endPoint: .bottom)
                     VStack(alignment: .leading, spacing: 7) {
-                        Tagline("\(run.ticket.label)   /   Партия \(s.batch)")
+                        Tagline(tr("%1$@   /   Партия %2$@", run.ticket.label, s.batch))
                         Text(game.menu.dishes[s.dish].name.uppercased()).font(.poster(40))
                             .foregroundStyle(Color.paper).lineLimit(2).minimumScaleFactor(0.7)
                     }.padding(.horizontal, 22).padding(.bottom, 95)
@@ -101,12 +101,12 @@ struct Board: View {
     private var focus: Int? { s.held ? 0 : run.assistLane }
     var status: some View {
         HStack(spacing: 7) {
-            readout("Партия", "\(s.batch)", order.rounds > 0 ? "/\(order.rounds)" : "")
-            readout("Подано", "\(s.served)", order.rounds > 0 ? "/\(order.rounds*3)" : "")
-            readout("Очки", "\(s.points)", "", accent: true)
+            readout(tr("Партия"), "\(s.batch)", order.rounds > 0 ? "/\(order.rounds)" : "")
+            readout(tr("Подано"), "\(s.served)", order.rounds > 0 ? "/\(order.rounds*3)" : "")
+            readout(tr("Очки"), "\(s.points)", "", accent: true)
             Spacer(minLength: 0)
             SoundButton()
-            RoundIcon("pause.fill", "Пауза") { game.pause() }.accessibilityIdentifier("pause")
+            RoundIcon("pause.fill", tr("Пауза")) { game.pause() }.accessibilityIdentifier("pause")
         }.padding(.horizontal, 13).frame(height: 49)
     }
 
@@ -153,26 +153,26 @@ struct Board: View {
     }
     var tip: String {
         if let focus {
-            let verb = s.lane(focus).state == 0 ? "перевернуть" : "подать"
-            return "Нажми на шампур \(focus+1), чтобы \(verb)"
+            return s.lane(focus).state == 0 ? tr("Нажми на шампур %1$@, чтобы перевернуть", focus+1) :
+                tr("Нажми на шампур %1$@, чтобы подать", focus+1)
         }
-        if s[18] > 0 { return "У мангала \(game.player.pet.name)  ·  \(Int(ceil(s[18]))) с" }
-        if s[10] > 0 { return "Замедление  ·  целься в центр золотой зоны" }
-        if s[8] > 0 { return "Жди, пока метка попадёт в золотую зону" }
-        if !s.inBand { return s[17] < 165 ? "Угли остывают. Добавь жара кнопкой +" : "Слишком жарко. Сбавь жар кнопкой −" }
-        if run.ticket.kind == .guest { return "В каждой партии подай шампур со звездой" }
-        if s[3] >= 3 { return "Серия ×\(Int(s[3]))  ·  \(game.menu.dishes[s.dish].name)" }
+        if s[18] > 0 { return tr("У мангала %1$@  ·  %2$@ с", game.player.pet.name, Int(ceil(s[18]))) }
+        if s[10] > 0 { return tr("Замедление  ·  целься в центр золотой зоны") }
+        if s[8] > 0 { return tr("Жди, пока метка попадёт в золотую зону") }
+        if !s.inBand { return s[17] < 165 ? tr("Угли остывают. Добавь жара кнопкой +") : tr("Слишком жарко. Сбавь жар кнопкой −") }
+        if run.ticket.kind == .guest { return tr("В каждой партии подай шампур со звездой") }
+        if s[3] >= 3 { return tr("Серия ×%1$@  ·  %2$@", Int(s[3]), game.menu.dishes[s.dish].name) }
         return game.menu.dishes[s.dish].name + "  ·  " + game.menu.dishes[s.dish].note
     }
     var targets: String {
-        if run.ticket.kind == .endless { return "До первого подгорания   ·   Серия \(Int(s[3]))" }
+        if run.ticket.kind == .endless { return tr("До первого подгорания   ·   Серия %1$@", Int(s[3])) }
         if run.ticket.kind == .guest {
-            return "Подай \(s.served)/\(order.serve)   ·   ★ \(s.special)/\(order.rounds)   ·   \(order.target ?? "")"
+            return tr("Подай %1$@/%2$@   ·   ★ %3$@/%4$@   ·   %5$@", s.served, order.serve, s.special, order.rounds, order.target ?? "")
         }
-        var detail = ["Подай \(min(s.served,order.serve))/\(order.serve)"]
-        if order.perfect > 0 { detail.append("В центр \(min(s.ideal,order.perfect))/\(order.perfect)") }
-        if order.hot > 0 { detail.append("В жаре \(min(s.hot,order.hot))/\(order.hot)") }
-        if detail.count == 1 { detail.append("Лучший жар 165–215°") }
+        var detail = [tr("Подай %1$@/%2$@", min(s.served,order.serve), order.serve)]
+        if order.perfect > 0 { detail.append(tr("В центр %1$@/%2$@", min(s.ideal,order.perfect), order.perfect)) }
+        if order.hot > 0 { detail.append(tr("В жаре %1$@/%2$@", min(s.hot,order.hot), order.hot)) }
+        if detail.count == 1 { detail.append(tr("Лучший жар 165–215°")) }
         return detail.joined(separator: "   ·   ")
     }
     var controls: some View {
@@ -195,11 +195,11 @@ struct Board: View {
                 temperatureButton(1)
             }.frame(minWidth: 127).layoutPriority(1)
             Spacer(minLength: 0)
-            ability(0, "Замедлить", 10, s[10] > 0)
+            ability(0, tr("Замедлить"), 10, s[10] > 0)
             if run.ticket.kind != .guest || run.protection > 0 {
-                ability(1, "Щит", 8, s[19] > 0)
+                ability(1, tr("Щит"), 8, s[19] > 0)
             }
-            if run.ticket.kind != .guest { ability(2, "Автоповар", 9, s[18] > 0) }
+            if run.ticket.kind != .guest { ability(2, tr("Автоповар"), 9, s[18] > 0) }
         }
         .padding(.horizontal, 10).frame(height: 67)
     }
@@ -210,7 +210,7 @@ struct Board: View {
                 .foregroundStyle(Color.paper)
                 .frame(width: 42, height: 58).card(padding: 0, radius: 12)
         }
-        .accessibilityLabel(number < 0 ? "Убавить жар" : "Добавить жар")
+        .accessibilityLabel(number < 0 ? tr("Убавить жар") : tr("Добавить жар"))
         .accessibilityIdentifier(number < 0 ? "air-minus" : "air-plus")
         .opacity(s[23] > 0 ? 0.5 : 1)
     }
@@ -232,7 +232,7 @@ struct Board: View {
             }
         }
         .accessibilityIdentifier("power-\(i)")
-        .accessibilityLabel(title).accessibilityValue(active ? "Действует" : "\(n)")
+        .accessibilityLabel(title).accessibilityValue(active ? tr("Действует") : "\(n)")
         .disabled(active || (n == 0 && run.ticket.kind == .guest))
     }
 }
@@ -243,9 +243,9 @@ private struct LanePad: View {
     let compact: Bool
     let action: () -> Void
     var text: String {
-        if held { return "Сейчас" }
-        if lane.late { return "Скорее" }
-        if lane.ready { return "В зоне" }
+        if held { return tr("Сейчас") }
+        if lane.late { return tr("Скорее") }
+        if lane.ready { return tr("В зоне") }
         return lane.label
     }
     var body: some View {
@@ -288,7 +288,7 @@ private struct LanePad: View {
             .shadow(color: active ? Color.orange.opacity(0.21) : .clear, radius: 7)
         }
         .accessibilityIdentifier("lane-\(lane.id)")
-        .accessibilityLabel("Шампур \(lane.id+1). \(lane.label)")
+        .accessibilityLabel(tr("Шампур %1$@. %2$@", lane.id+1, lane.label))
         .accessibilityValue(text)
     }
 }

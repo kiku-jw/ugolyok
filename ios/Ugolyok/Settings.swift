@@ -6,16 +6,16 @@ struct PlayOptions: View {
     var body: some View {
         @Bindable var game = game
         VStack(alignment: .leading, spacing: 11) {
-            Toggle("Звук", isOn: $game.preferences.sound)
+            Toggle(tr("Звук"), isOn: $game.preferences.sound)
                 .onChange(of: game.preferences.sound) { _, _ in game.updateSettings(); game.sound.play("tick") }
-            Toggle("Вибрация", isOn: $game.preferences.tactile)
+            Toggle(tr("Вибрация"), isOn: $game.preferences.tactile)
                 .onChange(of: game.preferences.tactile) { _, _ in game.updateSettings(); game.tap() }
-            Toggle("Кадры между партиями", isOn: $game.preferences.cinematic)
+            Toggle(tr("Кадры между партиями"), isOn: $game.preferences.cinematic)
                 .onChange(of: game.preferences.cinematic) { _, _ in game.updateSettings() }
-            Toggle("Спокойная игра", isOn: $game.preferences.training)
+            Toggle(tr("Спокойная игра"), isOn: $game.preferences.training)
                 .onChange(of: game.preferences.training) { _, _ in game.updateSettings() }
                 .accessibilityIdentifier("assist")
-            Note("В этом режиме метка ждёт твоего касания в центре. С VoiceOver помощь включается автоматически.")
+            Note(tr("В этом режиме метка ждёт твоего касания в центре. С VoiceOver помощь включается автоматически."))
         }.tint(Color.ember).card()
     }
 }
@@ -27,6 +27,12 @@ struct PendingSave: Identifiable {
 }
 
 struct SettingsView: View {
+    private var guides: URL {
+        let base = URL(string: "https://kiku-jw.github.io/ugolyok/")!
+        let language = Bundle.main.preferredLocalizations.first ?? "en"
+        return language == "ru" ? base : base.appendingPathComponent(language, isDirectory: true)
+    }
+
     @Environment(Game.self) private var game
     @State private var showExport = false
     @State private var showImport = false
@@ -35,59 +41,64 @@ struct SettingsView: View {
     @State private var pending: PendingSave?
     @State private var error: String?
     var body: some View {
-        Header("Держи жар  /  Уголёк", "Настройки") {
+        Header(tr("Держи жар  /  Уголёк"), tr("Настройки")) {
             PlayOptions()
             VStack(alignment: .leading, spacing: 10) {
-                Tagline("Перенос игры  /  Звёзды \(game.player.total) из 51")
-                Text("Сохранения").font(.round(20, .black))
-                Note("В браузере открой «Как играть» и скачай копию. Если «Недавние» пусты, перейди в «Обзор» и выбери папку с файлом. Автоматической синхронизации нет.")
+                Tagline(tr("Перенос игры  /  Звёзды %1$@ из 51", game.player.total))
+                Text(tr("Сохранения")).font(.round(20, .black))
+                Note(tr("В браузере открой «Как играть» и скачай копию. Если «Недавние» пусты, перейди в «Обзор» и выбери папку с файлом. Автоматической синхронизации нет."))
                 HStack {
                     Button {
                         game.update()
-                        guard let text = game.saveText else { error = "Не удалось создать копию"; return }
+                        guard let text = game.saveText else { error = tr("Не удалось создать копию"); return }
                         let clock = DateFormatter()
                         clock.locale = Locale(identifier: "en_US_POSIX")
                         clock.dateFormat = "yyyy-MM-dd-HHmmss"
                         filename = "Ugolyok-" + clock.string(from: Date())
                         exportFile = Transfer(text)
                         showExport = true
-                    } label: { backupAction("Сохранить", "square.and.arrow.up") }
+                    } label: { backupAction(tr("Сохранить"), "square.and.arrow.up") }
                     .accessibilityIdentifier("export")
-                    Button { showImport = true } label: { backupAction("Загрузить", "square.and.arrow.down") }
+                    Button { showImport = true } label: { backupAction(tr("Загрузить"), "square.and.arrow.down") }
                         .accessibilityIdentifier("import")
                 }
                 if FileManager.default.fileExists(atPath: game.files.beforeImport.path) {
-                    LinkButton("Вернуть игру до переноса", system: "arrow.uturn.backward") {
+                    LinkButton(tr("Вернуть игру до переноса"), system: "arrow.uturn.backward") {
                         load(game.files.beforeImport)
                     }.accessibilityIdentifier("undo-import")
                 }
             }.card()
             VStack(alignment: .leading, spacing: 9) {
-                Tagline("Как играть")
-                Text("Переверни, потом подай").font(.round(19, .black))
-                Note("Коснись шампура, когда указатель дойдёт до золотой зоны. На второй стороне повтори. Чем ближе к центру, тем лучше.")
-                Note("Угли остывают, а сок с мяса раздувает огонь. Поддерживай 165–215°. Каждый заказ даёт монеты, а первая победа открывает следующий уровень.")
-                Note("Для трёх звёзд выполни заказ и подай всё. Для одной, двух или трёх партий попади в центр 4, 7 или 11 раз и подай как минимум половину шампуров в нужном жаре.")
+                Tagline(tr("Как играть"))
+                Text(tr("Переверни, потом подай")).font(.round(19, .black))
+                Note(tr("Коснись шампура, когда указатель дойдёт до золотой зоны. На второй стороне повтори. Чем ближе к центру, тем лучше."))
+                Note(tr("Угли остывают, а сок с мяса раздувает огонь. Поддерживай 165–215°. Каждый заказ даёт монеты, а первая победа открывает следующий уровень."))
+                Note(tr("Для трёх звёзд выполни заказ и подай всё. Для одной, двух или трёх партий попади в центр 4, 7 или 11 раз и подай как минимум половину шампуров в нужном жаре."))
                 HStack(spacing: 8) {
                     Item(10, 34)
-                    Note("Каждая партия даёт бесплатное замедление. Дополнительные заряды продаются в магазине за игровые монеты.")
+                    Note(tr("Каждая партия даёт бесплатное замедление. Дополнительные заряды продаются в магазине за игровые монеты."))
                 }
-                Note("Прогресс хранится на этом устройстве. Перед удалением игры сохрани файл.")
+                Note(tr("Прогресс хранится на этом устройстве. Перед удалением игры сохрани файл."))
             }.card()
             VStack(alignment: .leading, spacing: 12) {
-                Tagline("Держи жар  /  Версия 1.0")
-                Link(destination: URL(string: "https://kiku-jw.github.io/ugolyok/privacy.html")!) {
-                    Label("Конфиденциальность", systemImage: "hand.raised.fill").frame(minHeight: 42)
+                Tagline(tr("Держи жар  /  Версия 1.0"))
+                if let settings = URL(string: UIApplication.openSettingsURLString) {
+                    Link(destination: settings) {
+                        Label(tr("Язык игры в настройках iPhone"), systemImage: "globe").frame(minHeight: 42)
+                    }
                 }
-                Link(destination: URL(string: "https://kiku-jw.github.io/ugolyok/support.html")!) {
-                    Label("Помощь и связь", systemImage: "questionmark.circle").frame(minHeight: 42)
+                Link(destination: guides.appendingPathComponent("privacy.html")) {
+                    Label(tr("Конфиденциальность"), systemImage: "hand.raised.fill").frame(minHeight: 42)
+                }
+                Link(destination: guides.appendingPathComponent("support.html")) {
+                    Label(tr("Помощь и связь"), systemImage: "questionmark.circle").frame(minHeight: 42)
                 }
             }.foregroundStyle(Color.gold)
         }
         .fileExporter(isPresented: $showExport, document: exportFile, contentType: .json, defaultFilename: filename) { result in
             switch result {
-            case .success: game.notify("Копия сохранена")
-            case .failure(let e): if !cancelled(e) { error = "Не удалось сохранить копию." }
+            case .success: game.notify(tr("Копия сохранена"))
+            case .failure(let e): if !cancelled(e) { error = tr("Не удалось сохранить копию.") }
             }
         }
         .fileImporter(isPresented: $showImport, allowedContentTypes: [.json]) { result in
@@ -96,22 +107,22 @@ struct SettingsView: View {
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                 load(url)
-            case .failure(let e): if !cancelled(e) { error = "Не удалось открыть файл." }
+            case .failure(let e): if !cancelled(e) { error = tr("Не удалось открыть файл.") }
             }
         }
         .alert(item: $pending) { candidate in
             let profile = candidate.data
             let name = game.menu.places[profile.house.tier].name
-            return Alert(title: Text("Заменить текущую игру?"),
-                         message: Text("\(name). Пройдено \(profile.cleared) из 12. Звёзд \(profile.total), монет \(profile.money). Питомец \(profile.pet.name). Предыдущую игру можно вернуть из настроек."),
-                         primaryButton: .default(Text("Загрузить")) {
+            return Alert(title: Text(tr("Заменить текущую игру?")),
+                         message: Text(tr("%1$@. Пройдено %2$@ из 12. Звёзд %3$@, монет %4$@. Питомец %5$@. Предыдущую игру можно вернуть из настроек.", name, profile.cleared, profile.total, profile.money, profile.pet.name)),
+                         primaryButton: .default(Text(tr("Загрузить"))) {
                             do { try game.restore(candidate.text) }
-                            catch { self.error = "Не удалось загрузить файл. Текущая игра сохранена." }
+                            catch { self.error = tr("Не удалось загрузить файл. Текущая игра сохранена.") }
                          },
-                         secondaryButton: .cancel(Text("Отмена")))
+                         secondaryButton: .cancel(Text(tr("Отмена"))))
         }
-        .alert("Сохранения", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("Понятно", role: .cancel) {}
+        .alert(tr("Сохранения"), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button(tr("Понятно"), role: .cancel) {}
         } message: { Text(error ?? "") }
     }
     func cancelled(_ error: Error) -> Bool { (error as? CocoaError)?.code == .userCancelled }
@@ -124,7 +135,7 @@ struct SettingsView: View {
         do {
             let text = try game.files.read(url)
             pending = PendingSave(text: text, data: try game.preview(text))
-        } catch { self.error = "Выбери исправную копию из «Уголька». Текущая игра сохранена." }
+        } catch { self.error = tr("Выбери исправную копию из «Уголька». Текущая игра сохранена.") }
     }
 }
 
@@ -132,32 +143,32 @@ struct PauseView: View {
     @Environment(Game.self) private var game
     @State private var leaving = false
     var body: some View {
-        Header(game.service?.ticket.o.name ?? "Уголёк", "На паузе") {
+        Header(game.service?.ticket.o.name ?? tr("Уголёк"), tr("На паузе")) {
             if let run = game.service {
                 HStack {
                     Mascot(art: game.state.suit, pose: 2).frame(width: 109, height: 109)
                     VStack(alignment: .leading, spacing: 6) {
-                        Tagline("Партия \(run.snapshot.batch)  /  Счёт \(run.snapshot.points)")
+                        Tagline(tr("Партия %1$@  /  Счёт %2$@", run.snapshot.batch, run.snapshot.points))
                         Text(run.ticket.o.goal).font(.round(19, .heavy))
-                        Note("Жар остановлен.")
+                        Note(tr("Жар остановлен."))
                     }
                     Spacer(minLength: 0)
                 }.card()
             }
-            Primary("Продолжить") { game.resume() }.accessibilityIdentifier("resume")
+            Primary(tr("Продолжить")) { game.resume() }.accessibilityIdentifier("resume")
             PlayOptions()
             if game.service?.ticket.kind != .guest {
-                LinkButton("Докупить суперсилы", system: "bolt.fill") { game.go(.shop(1)) }
+                LinkButton(tr("Докупить суперсилы"), system: "bolt.fill") { game.go(.shop(1)) }
             }
             Button { leaving = true } label: {
-                Text("Закончить без награды").font(.round(15)).frame(maxWidth: .infinity, minHeight: 46)
+                Text(tr("Закончить без награды")).font(.round(15)).frame(maxWidth: .infinity, minHeight: 46)
                     .foregroundStyle(Color.oat)
             }
         }
-        .confirmationDialog("Выйти из смены? Потраченные запасы не вернутся.", isPresented: $leaving,
+        .confirmationDialog(tr("Выйти из смены? Потраченные запасы не вернутся."), isPresented: $leaving,
                             titleVisibility: .visible) {
-            Button("Выйти", role: .destructive) { game.home() }
-            Button("Остаться", role: .cancel) {}
+            Button(tr("Выйти"), role: .destructive) { game.home() }
+            Button(tr("Остаться"), role: .cancel) {}
         }
     }
 }

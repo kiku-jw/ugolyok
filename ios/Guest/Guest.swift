@@ -6,8 +6,8 @@ struct Invitation: TimelineEntry {
     let date: Date
     let id: Int
     let name, job, line: String
-    static let sample = Invitation(date: Date(), id: 2, name: "Джаз", job: "Гитарист",
-                                   line: "У меня перерыв между песнями. Успеем перекусить?")
+    static let sample = Invitation(date: Date(), id: 2, name: tr("Джаз"), job: tr("Гитарист"),
+                                   line: tr("У меня перерыв между песнями. Успеем перекусить?"))
 }
 
 // The shared rotation depends on the local calendar, never on a server or tracking.
@@ -39,7 +39,7 @@ struct Guests: TimelineProvider {
                   let name = item["name"] as? String, let title = item["job"] as? String,
                   let lines = item["lines"] as? [String], let line = lines.first,
                   let i = item["i"] as? Int else { return nil }
-            return Invitation(date: date, id: i, name: name, job: title, line: line)
+            return Invitation(date: date, id: i, name: tr(name), job: tr(title), line: tr(line))
         }
     }
 }
@@ -49,7 +49,7 @@ struct InvitationView: View {
     var body: some View {
         HStack(spacing: 10) {
             VStack(spacing: 1) {
-                Text("ГОСТЬ ДНЯ").font(.system(size: 11, weight: .black, design: .rounded))
+                Text(tr("ГОСТЬ ДНЯ")).font(.system(size: 11, weight: .black, design: .rounded))
                     .tracking(1).foregroundStyle(.yellow)
                 Sprite("guests", entry.id).shadow(color: .black.opacity(0.3), radius: 4, y: 3)
                 Text(entry.name).font(.system(.headline, design: .rounded, weight: .black))
@@ -61,7 +61,7 @@ struct InvitationView: View {
                     Text(entry.job).font(.caption.bold()).foregroundStyle(.yellow)
                     Text(entry.line).font(.system(.subheadline, design: .rounded, weight: .semibold))
                         .lineLimit(4).minimumScaleFactor(0.78)
-                    Label("К мангалу", systemImage: "flame.fill").font(.caption.bold()).foregroundStyle(.orange)
+                    Label(tr("К мангалу"), systemImage: "flame.fill").font(.caption.bold()).foregroundStyle(.orange)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -79,8 +79,8 @@ struct InvitationView: View {
 struct GuestWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "GuestOfTheDay", provider: Guests()) { InvitationView(entry: $0) }
-            .configurationDisplayName("Гость дня")
-            .description("Узнай, кто сегодня у мангала. Нажми, чтобы принять заказ.")
+            .configurationDisplayName(tr("Гость дня"))
+            .description(tr("Узнай, кто сегодня у мангала. Нажми, чтобы принять заказ."))
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

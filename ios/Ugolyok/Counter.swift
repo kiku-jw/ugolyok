@@ -58,13 +58,13 @@ final class Game {
         }
         if let profile {
             state = profile
-            if damaged { loadWarning = "Восстановлена предыдущая рабочая копия." }
+            if damaged { loadWarning = tr("Восстановлена предыдущая рабочая копия.") }
         } else {
             state = try rules.get("load", [""])
             if damaged {
                 blockWrites = true
-                loadWarning = "Прежняя игра повреждена. Оригинал сохранён. Открой настройки и загрузи свою копию."
-                permanentError = "Игра в памяти · Нужна копия"
+                loadWarning = tr("Прежняя игра повреждена. Оригинал сохранён. Открой настройки и загрузи свою копию.")
+                permanentError = tr("Игра в памяти · Нужна копия")
             }
         }
         sound.enabled = preferences.sound
@@ -80,13 +80,13 @@ final class Game {
             lastSave = current
             permanentError = nil
         } catch {
-            permanentError = "Сохранение недоступно · Сделай копию"
+            permanentError = tr("Сохранение недоступно · Сделай копию")
         }
     }
 
     func updateSettings() {
         do { try JSONEncoder().encode(preferences).write(to: files.preferences, options: .atomic) }
-        catch { notify("Не удалось сохранить настройки") }
+        catch { notify(tr("Не удалось сохранить настройки")) }
         sound.enabled = preferences.sound
     }
 
@@ -114,15 +114,22 @@ final class Game {
         outcome = nil
         service = nil
         page = nil
-        notify("Игра восстановлена · \(title)")
+        notify(tr("Игра восстановлена · %1$@", title))
     }
 
     func update(_ command: String = "tick", _ value: Any = 0, count: Int = 1, save: Bool = true) {
         do {
             state = try rules.get("command", [command, value, count])
             if save { persist() }
-            if !state.note.isEmpty { notify(state.note) }
-        } catch { notify("Не удалось применить изменение") }
+            if let key = state.bought, let product = menu.goods.first(where: { $0.key == key }) {
+                let item = product.name + (count > 1 ? " ×\(count)" : "")
+                notify(tr("%1$@ · Куплено", item))
+            } else if let gain = state.affection {
+                notify(tr("%1$@  +%2$@ к дружбе", tr(state.note), gain))
+            } else if !state.note.isEmpty {
+                notify(tr(state.note))
+            }
+        } catch { notify(tr("Не удалось применить изменение")) }
     }
 
     func open(_ destination: Page) {
@@ -166,7 +173,7 @@ final class Game {
             service = run
             tap(.medium)
             run.start()
-        } catch { notify("Проверь меню и запас маринада") }
+        } catch { notify(tr("Проверь меню и запас маринада")) }
     }
     func finish(_ run: Service) {
         guard run === service, outcome == nil else { return }
@@ -182,7 +189,7 @@ final class Game {
         } catch {
             // The JS bridge rejects a duplicate settlement. Never pay the same order twice.
             home()
-            notify("Не удалось завершить смену")
+            notify(tr("Не удалось завершить смену"))
         }
     }
     func home() {
@@ -217,7 +224,7 @@ final class Game {
         if busy {
             pendingGuest = true
             pause()
-            notify("Гость подождёт до конца смены")
+            notify(tr("Гость подождёт до конца смены"))
         } else {
             if service != nil { home() }
             if page == nil { open(.guest) } else { go(.guest) }

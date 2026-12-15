@@ -3,7 +3,7 @@ import SwiftUI
 struct LevelsView: View {
     @Environment(Game.self) private var game
     var body: some View {
-        Header("Маршрут  /  \(game.player.total) из 51 звезды", "Уровни") {
+        Header(tr("Маршрут  /  %1$@ из 51 звезды", game.player.total), tr("Уровни")) {
             ForEach(0..<3, id: \.self) { i in
                 let venue = game.menu.venues[i]
                 VStack(alignment: .leading, spacing: 12) {
@@ -28,7 +28,7 @@ struct LevelsView: View {
                                 .card(index == game.player.at, padding: 9, radius: 12)
                                 .opacity(locked ? 0.53 : 1)
                             }
-                            .accessibilityLabel("Уровень \(index+1), \(order.name). Звёзд \(game.player.stars[index])")
+                            .accessibilityLabel(tr("Уровень %1$@, %2$@. Звёзд %3$@", index+1, order.name, game.player.stars[index]))
                             .accessibilityIdentifier("level-\(index)").disabled(locked)
                         }
                     }
@@ -38,8 +38,8 @@ struct LevelsView: View {
                 HStack {
                     Image(systemName: "infinity").font(.title2.bold()).foregroundStyle(Color.gold)
                     VStack(alignment: .leading) {
-                        Text("На вылет").font(.round(18, .black))
-                        Note("До первого сгоревшего шампура")
+                        Text(tr("На вылет")).font(.round(18, .black))
+                        Note(tr("До первого сгоревшего шампура"))
                     }
                     Spacer()
                     Text("\(game.player.records[12])").foregroundStyle(Color.gold)
@@ -47,7 +47,7 @@ struct LevelsView: View {
                 }.card()
             }.accessibilityIdentifier("endless")
             if game.house.tier == 4 {
-                Primary("Банкеты", system: "fork.knife", compact: true) { game.go(.feasts) }
+                Primary(tr("Банкеты"), system: "fork.knife", compact: true) { game.go(.feasts) }
             }
         }
     }
@@ -74,8 +74,8 @@ struct VenueBanner: View {
 struct FeastsView: View {
     @Environment(Game.self) private var game
     var body: some View {
-        Header("Ресторан  /  \(game.house.dinners) из 5", "Банкеты") {
-            Note("В каждой партии новое блюдо. Прими пять банкетов, чтобы открыть золотую форму шефа.")
+        Header(tr("Ресторан  /  %1$@ из 5", game.house.dinners), tr("Банкеты")) {
+            Note(tr("В каждой партии новое блюдо. Прими пять банкетов, чтобы открыть золотую форму шефа."))
             ForEach(game.menu.feasts, id: \.index) { order in
                 let n = order.index ?? 0
                 let locked = n > game.house.dinners
@@ -90,8 +90,8 @@ struct FeastsView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(order.name).font(.round(17, .heavy))
                             Stars(count: game.house.medals[n], size: 13)
-                            Text(game.house.medals[n] > 0 ? "Рекорд  \(game.house.best[n])" :
-                                    "+\(order.prize ?? 0) за победу")
+                            Text(game.house.medals[n] > 0 ? tr("Рекорд  %1$@", game.house.best[n]) :
+                                    tr("+%1$@ за победу", order.prize ?? 0))
                                 .font(.round(13)).foregroundStyle(Color.gold)
                         }
                         Spacer(minLength: 0)
@@ -100,7 +100,7 @@ struct FeastsView: View {
                     .card(n == game.house.dinners)
                 }.disabled(locked).opacity(locked ? 0.54 : 1).accessibilityIdentifier("feast-\(n)")
             }
-            LinkButton("Обычный заказ") { game.go(.prepare(.level, 0)) }
+            LinkButton(tr("Обычный заказ")) { game.go(.prepare(.level, 0)) }
         }
     }
 }
@@ -119,16 +119,16 @@ struct PrepareView: View {
     }
     var tag: String {
         switch mode {
-        case .feast: return "Банкет \(index + 1)  /  \(game.title)"
-        case .endless: return "Свободная игра"
-        default: return "Уровень \(order.i+1)  /  \(game.menu.venues[order.venue].name)"
+        case .feast: return tr("Банкет %1$@  /  %2$@", index + 1, game.title)
+        case .endless: return tr("Свободная игра")
+        default: return tr("Уровень %1$@  /  %2$@", order.i+1, game.menu.venues[order.venue].name)
         }
     }
     var body: some View {
         Header(tag, order.name) {
             VenueBanner(venue: game.menu.venues[order.venue], title: order.goal)
             if let courses = order.courses {
-                Tagline("Меню из трёх подач")
+                Tagline(tr("Меню из трёх подач"))
                 ForEach(courses, id: \.self) { index in
                     let d = game.menu.dishes[index]
                     HStack(spacing: 12) {
@@ -151,14 +151,14 @@ struct PrepareView: View {
                             }
                         }
                         Spacer(minLength: 0)
-                        Text("Меню ›").font(.round(14, .black)).foregroundStyle(Color.gold)
+                        Text(tr("Меню ›")).font(.round(14, .black)).foregroundStyle(Color.gold)
                     }.card(padding: 10)
                 }.accessibilityIdentifier("change-dish")
                 VStack(alignment: .leading, spacing: 5) {
                     HStack {
-                        Text("Маринад").font(.round(18, .black))
+                        Text(tr("Маринад")).font(.round(18, .black))
                         Spacer()
-                        LinkButton("Докупить") { game.go(.shop(0)) }
+                        LinkButton(tr("Докупить")) { game.go(.shop(0)) }
                     }
                     HStack(alignment: .top, spacing: 7) {
                         ForEach(0..<3, id: \.self) { i in
@@ -189,8 +189,8 @@ struct PrepareView: View {
             HStack(spacing: 9) {
                 Item(11, 34)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Держи 165–215° кнопками − и +").font(.round(14, .heavy)).foregroundStyle(Color.mintLeaf)
-                    Note("В этом диапазоне за подачу +4 монеты.")
+                    Text(tr("Держи 165–215° кнопками − и +")).font(.round(14, .heavy)).foregroundStyle(Color.mintLeaf)
+                    Note(tr("В этом диапазоне за подачу +4 монеты."))
                 }
             }
             HStack {
@@ -203,17 +203,17 @@ struct PrepareView: View {
                         Item(9, 24)
                         Text("\(game.player.stock["chef"] ?? 0)")
                     }.font(.round(14, .black)).frame(minHeight: 49)
-                }.accessibilityLabel("Запас способностей")
+                }.accessibilityLabel(tr("Запас способностей"))
                 Spacer(minLength: 4)
-                Primary("Жарить", compact: true) { game.start(mode, index: index, sauce: sauce) }
+                Primary(tr("Жарить"), compact: true) { game.start(mode, index: index, sauce: sauce) }
                     .frame(maxWidth: 190).accessibilityIdentifier("start")
             }
             if game.state.bonus > 0 {
-                Text("\(game.player.pet.name) в форме  ·  +\(game.state.bonus)% к выручке")
+                Text(tr("%1$@ в форме  ·  +%2$@%% к выручке", game.player.pet.name, game.state.bonus))
                     .font(.round(13, .heavy)).foregroundStyle(Color.gold)
             }
             if !game.player.trained {
-                Note("Нажми на шампур, когда метка дойдёт до середины золотой полоски. Первое нажатие переворачивает, второе подаёт.")
+                Note(tr("Нажми на шампур, когда метка дойдёт до середины золотой полоски. Первое нажатие переворачивает, второе подаёт."))
             }
         }
     }

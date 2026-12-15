@@ -12,22 +12,22 @@ struct ResultView: View {
     private var last: Bool { ticket.kind == .feast && ticket.o.index == 4 && outcome.passed }
 
     var heading: String {
-        if endless { return outcome.best ? "Личный рекорд!" : "Смена закрыта" }
-        if !outcome.passed { return "Ещё немного" }
-        if guest { return outcome.gold == true ? "Золотой заказ" : outcome.found == true ? "Новый сувенир" : "Гость доволен" }
-        if last { return "Золотой шеф!" }
-        if ticket.kind == .feast { return "Банкет удался!" }
-        if ticket.o.i == 11 && outcome.fresh { return "Все 12 уровней!" }
-        return outcome.star == 3 ? "Идеальная смена!" : "Заказ готов!"
+        if endless { return outcome.best ? tr("Личный рекорд!") : tr("Смена закрыта") }
+        if !outcome.passed { return tr("Ещё немного") }
+        if guest { return outcome.gold == true ? tr("Золотой заказ") : outcome.found == true ? tr("Новый сувенир") : tr("Гость доволен") }
+        if last { return tr("Золотой шеф!") }
+        if ticket.kind == .feast { return tr("Банкет удался!") }
+        if ticket.o.i == 11 && outcome.fresh { return tr("Все 12 уровней!") }
+        return outcome.star == 3 ? tr("Идеальная смена!") : tr("Заказ готов!")
     }
     var nextAction: String {
-        if !outcome.passed { return endless ? "Ещё смена" : "Попробовать ещё" }
-        if guest { return "В альбом" }
-        if last { return "Мой ресторан" }
-        if ticket.kind == .feast { return "Следующий банкет" }
-        if game.state.ready { return "Расшириться" }
-        if ticket.o.i == 11 { return game.house.tier == 4 ? "К банкетам" : "Моё дело" }
-        return "Следующий заказ"
+        if !outcome.passed { return endless ? tr("Ещё смена") : tr("Попробовать ещё") }
+        if guest { return tr("В альбом") }
+        if last { return tr("Мой ресторан") }
+        if ticket.kind == .feast { return tr("Следующий банкет") }
+        if game.state.ready { return tr("Расшириться") }
+        if ticket.o.i == 11 { return game.house.tier == 4 ? tr("К банкетам") : tr("Моё дело") }
+        return tr("Следующий заказ")
     }
     func next() {
         let target: Page
@@ -69,35 +69,35 @@ struct ResultView: View {
                                 .accessibilityIdentifier("earnings")
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
-                                Tagline(outcome.best ? "Рекорд" : "Очки")
+                                Tagline(outcome.best ? tr("Рекорд") : tr("Очки"))
                                 Text("\(s.points)").font(.round(23,.black))
                             }
                         }
                         HStack {
-                            metric("Подано", "\(s.served)" + (endless ? "" : "/\(3 * ticket.o.rounds)"))
-                            metric("В центр", "\(s.ideal)")
-                            metric("В жаре", "\(s.hot)")
-                            metric("Серия", "\(Int(s[4]))")
+                            metric(tr("Подано"), "\(s.served)" + (endless ? "" : "/\(3 * ticket.o.rounds)"))
+                            metric(tr("В центр"), "\(s.ideal)")
+                            metric(tr("В жаре"), "\(s.hot)")
+                            metric(tr("Серия"), "\(Int(s[4]))")
                         }.card()
                         reward
                         if !outcome.passed && !endless {
-                            Text("Цель  ·  " + ticket.o.goal).font(.round(16, .heavy)).foregroundStyle(Color.gold)
-                            if guest && s.special < ticket.o.rounds { Note("Пропущен шампур со звёздочкой.") }
-                            else { Note("Замедление и щит помогут уследить за тремя шампурами.") }
+                            Text(tr("Цель  ·  %1$@", ticket.o.goal)).font(.round(16, .heavy)).foregroundStyle(Color.gold)
+                            if guest && s.special < ticket.o.rounds { Note(tr("Пропущен шампур со звёздочкой.")) }
+                            else { Note(tr("Замедление и щит помогут уследить за тремя шампурами.")) }
                         }
                         if let place = game.next, !guest {
                             HStack(spacing: 11) {
                                 ArtFill(place.art, x: 0.59).frame(width: 99, height: 80)
                                     .clipShape(RoundedRectangle(cornerRadius: 12))
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Tagline(game.state.ready ? "Можно открывать" : "Следующая цель")
+                                    Tagline(game.state.ready ? tr("Можно открывать") : tr("Следующая цель"))
                                     Text(place.name).font(.round(18, .black))
                                     if game.state.ready {
-                                        Note("+\(place.tips) за шампур и два новых блюда")
+                                        Note(tr("+%1$@ за шампур и два новых блюда", place.tips))
                                     } else {
                                         Note(place.menu > 0 ?
-                                             "Уровни \(min(game.player.cleared, place.level))/\(place.level)  ·  Рецепты \(min(game.house.learned, place.menu))/\(place.menu)" :
-                                             "Первый уровень и \(place.cost) монет")
+                                             tr("Уровни %1$@/%2$@  ·  Рецепты %3$@/%4$@", min(game.player.cleared, place.level), place.level, min(game.house.learned, place.menu), place.menu) :
+                                             tr("Первый уровень и %1$@ монет", place.cost))
                                     }
                                 }
                                 Spacer(minLength: 0)
@@ -106,9 +106,9 @@ struct ResultView: View {
                             HStack {
                                 Mascot(art: game.state.suit, pose: outcome.passed ? 1 : 0).frame(width: 84)
                                 VStack(alignment: .leading, spacing: 5) {
-                                    Tagline("Большой зал")
-                                    Text("Банкеты \(game.house.dinners) из 5").font(.round(18, .black))
-                                    Note("Собрано \(game.player.total) из 51 звезды.")
+                                    Tagline(tr("Большой зал"))
+                                    Text(tr("Банкеты %1$@ из 5", game.house.dinners)).font(.round(18, .black))
+                                    Note(tr("Собрано %1$@ из 51 звезды.", game.player.total))
                                 }
                                 Spacer(minLength: 0)
                             }.card()
@@ -119,7 +119,7 @@ struct ResultView: View {
                     Primary(nextAction, compact: h < 700, action: next).accessibilityIdentifier("next")
                     HStack {
                         Button { game.home() } label: {
-                            Label("Домой", systemImage: "house.fill").frame(maxWidth: .infinity, minHeight: 45)
+                            Label(tr("Домой"), systemImage: "house.fill").frame(maxWidth: .infinity, minHeight: 45)
                         }.accessibilityIdentifier("home")
                         if outcome.passed {
                             Button {
@@ -127,7 +127,7 @@ struct ResultView: View {
                                 if !guest && ticket.kind == .level { game.update("level", ticket.o.i) }
                                 game.open(guest ? .guest : .prepare(ticket.kind, ticket.o.index ?? 0))
                             } label: {
-                                Label("Повторить", systemImage: "arrow.counterclockwise")
+                                Label(tr("Повторить"), systemImage: "arrow.counterclockwise")
                                     .frame(maxWidth: .infinity, minHeight: 45)
                             }.accessibilityIdentifier("retry")
                         }
@@ -142,15 +142,15 @@ struct ResultView: View {
                 Sprite("gifts", guest.i).frame(width: 83, height: 83)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(guest.gift).font(.round(17, .heavy))
-                    Note(outcome.found == true ? guest.thanks : "Завтра заглянет \(game.menu.guests[game.state.tomorrow].name).")
+                    Note(outcome.found == true ? guest.thanks : tr("Завтра заглянет %1$@.", game.menu.guests[game.state.tomorrow].name))
                 }
             }
         } else if last {
             HStack {
                 Mascot(art: "golden", pose: 1, animate: true).frame(width: 91)
                 VStack(alignment: .leading) {
-                    Text("Пять банкетов из пяти").font(.round(17, .black))
-                    Note("Золотая форма доступна в разделе «Моё дело». Собрано \(game.player.total) из 51 звезды.")
+                    Text(tr("Пять банкетов из пяти")).font(.round(17, .black))
+                    Note(tr("Золотая форма доступна в разделе «Моё дело». Собрано %1$@ из 51 звезды.", game.player.total))
                 }
             }
         } else if let report = outcome.kitchen {
@@ -160,14 +160,14 @@ struct ResultView: View {
                     HStack(spacing: 10) {
                         Plate(i, radius: 10).frame(width: 53, height: 53)
                         VStack(alignment: .leading, spacing: 3) {
-                            Tagline(report.signature.contains(i) ? "Фирменное блюдо  +2" : "Новый рецепт освоен")
+                            Tagline(report.signature.contains(i) ? tr("Фирменное блюдо  +2") : tr("Новый рецепт освоен"))
                             Text(game.menu.dishes[i].name)
                         }
                     }
                 }
             }
             if report.tips + report.food > 0 {
-                Note("В выручке уже учтены чаевые заведения +\(report.tips) и бонусы за блюда +\(report.food).")
+                Note(tr("В выручке уже учтены чаевые заведения +%1$@ и бонусы за блюда +%2$@.", report.tips, report.food))
             }
         }
     }

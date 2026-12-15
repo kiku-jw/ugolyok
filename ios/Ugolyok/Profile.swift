@@ -11,7 +11,9 @@ struct House: Decodable {
     var dinners: Int { medals.filter { $0 > 0 }.count }
 }
 struct Pet: Decodable {
-    let name: String
+    private let savedName: String
+    enum CodingKeys: String, CodingKey { case savedName = "name", food, rest, clean, nap, bond }
+    var name: String { savedName == "Уголёк" ? tr("Уголёк") : savedName }
     let food, rest, clean, nap: Double
     let bond: Int
     var pose: Int { nap > 0 ? 2 : min(food, rest, clean) < 50 ? 3 : 0 }
@@ -33,42 +35,70 @@ struct Player: Decodable {
 }
 struct Place: Decodable {
     let i, cost, level, menu, tips: Int
-    let name, short, story, art: String
+    @MenuText var name: String
+    @MenuText var short: String
+    @MenuText var story: String
+    let art: String
 }
 struct Dish: Decodable {
     let i, tier: Int
-    let name, note, reward: String
+    @MenuText var name: String
+    @MenuText var note: String
+    let pay: Int
+    let kind: String
+    var reward: String {
+        guard pay > 0 else { return "" }
+        let unit = kind == "served" ? tr("за шампур") : kind == "hot" ? tr("за подачу в жаре") : tr("за центр")
+        return "+\(pay) \(unit)"
+    }
 }
 struct Suit: Decodable {
     let i, tier: Int
-    let name, art: String
+    @MenuText var name: String
+    let art: String
     func owned(_ house: House) -> Bool { i == 4 ? house.dinners == 5 : tier <= house.tier }
 }
 struct Product: Decodable {
-    let key, name, desc: String
+    let key: String
+    @MenuText var name: String
+    @MenuText var desc: String
     let art: Int
     let bit, price: Int?
 }
-struct Venue: Decodable { let name, art, note: String }
+struct Venue: Decodable {
+    @MenuText var name: String
+    @MenuText var note: String
+    let art: String
+}
 struct Guest: Decodable {
     let i, venue: Int
-    let name, job, gift, thanks: String
+    @MenuText var name: String
+    @MenuText var job: String
+    @MenuText var gift: String
+    @MenuText var thanks: String
 }
 struct Order: Decodable {
-    let name: String
+    @MenuText var name: String
     let i, rounds, serve, perfect, hot, venue: Int
     let courses: [Int]?
     let index, prize, d, best, tier, mark: Int?
     let seed: UInt32?
     let guest: Guest?
-    let target, line: String?
+    let test: String?
+    let value: Int?
+    let line: String?
+    var target: String? {
+        guard let test, let value else { return nil }
+        let task = test == "ideal" ? tr("В центр") : test == "hot" ? tr("Подай при 165–215°") : tr("Серия")
+        return "\(task) ×\(value)"
+    }
     let old: Bool?
     var goal: String {
-        if rounds == 0 { return "До первого сгоревшего шампура" }
-        var parts = ["Подай \(serve) из \(3*rounds)"]
-        if perfect > 0 { parts.append("в центр ×\(perfect)") }
-        if hot > 0 { parts.append("в жаре ×\(hot)") }
-        if guest != nil { parts.append("со звёздочкой ×\(rounds)") }
+        if rounds == 0 { return tr("До первого сгоревшего шампура") }
+        var parts = [tr("Подай %1$@ из %2$@", serve, 3*rounds)]
+        if perfect > 0 { parts.append(tr("в центр ×%1$@", perfect)) }
+        if hot > 0 { parts.append(tr("в жаре ×%1$@", hot)) }
+        if guest != nil { parts.append(tr("со звёздочкой ×%1$@", rounds)) }
         return parts.joined(separator: "  ·  ")
     }
 }
@@ -96,7 +126,10 @@ struct Counter: Decodable {
     let player: Player
     let today: Order
     let tomorrow, bonus: Int
-    let rank, suit, note: String
+    @MenuText var rank: String
+    let suit, note: String
+    let bought: String?
+    let affection: Int?
     let ready: Bool
     let result: Closeout?
 }
@@ -110,10 +143,10 @@ struct Ticket: Decodable {
     let menu: UInt32
     var label: String {
         switch kind {
-        case .level: return "Уровень \(o.i + 1)"
-        case .feast: return "Банкет \((o.index ?? 0) + 1)"
-        case .guest: return "Гость дня"
-        case .endless: return "На вылет"
+        case .level: return tr("Уровень %1$@", o.i + 1)
+        case .feast: return tr("Банкет %1$@", (o.index ?? 0) + 1)
+        case .guest: return tr("Гость дня")
+        case .endless: return tr("На вылет")
         }
     }
 }
@@ -122,8 +155,8 @@ enum ProfileError: LocalizedError {
     case invalid, internalData
     var errorDescription: String? {
         switch self {
-        case .invalid: "Не удалось прочитать копию. Выбери файл JSON из игры «Уголёк»."
-        case .internalData: "Не получилось открыть данные игры."
+        case .invalid: tr("Не удалось прочитать копию. Выбери файл JSON из игры «Уголёк».")
+        case .internalData: tr("Не получилось открыть данные игры.")
         }
     }
 }

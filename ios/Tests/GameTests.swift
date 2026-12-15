@@ -9,8 +9,8 @@ final class GameTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch() {
-        app.launchArguments = ["-isolated", "-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
+    private func launch(_ language: String = "ru", locale: String = "ru_RU") {
+        app.launchArguments = ["-isolated", "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
         app.launchEnvironment["UGOLYOK_SUITE"] = suite
         app.launch()
         XCTAssertTrue(app.buttons["cook"].waitForExistence(timeout: 35), "The dining room did not open")
@@ -37,7 +37,12 @@ final class GameTests: XCTestCase {
         let toggle = app.switches["assist"].firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
         if toggle.value as? String != "1" {
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+            XCTAssertTrue(toggle.isHittable)
+            // Give the embedded switch a full press even if the simulator is dropping frames.
+            let thumb = toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5))
+            thumb.press(forDuration: 0.18)
+            let enabled = expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: toggle)
+            wait(for: [enabled], timeout: 5)
         }
         XCTAssertEqual(toggle.value as? String, "1")
         capture("Options")
@@ -90,6 +95,24 @@ final class GameTests: XCTestCase {
         XCTAssertTrue(app.buttons["dish-3"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["dish-3"].isEnabled)
         XCTAssertFalse(app.buttons["dish-4"].isEnabled)
+    }
+
+    func testLanguageSwitchKeepsTheSameSave() {
+        launch("en", locale: "en_US")
+        XCTAssertTrue(app.buttons["Coins: 85"].waitForExistence(timeout: 8))
+        tap("shop")
+        tap("buy-wood-1")
+        tap("close")
+        XCTAssertTrue(app.buttons["Coins: 73"].waitForExistence(timeout: 8))
+        app.terminate()
+        launch("uk", locale: "uk_UA")
+        XCTAssertTrue(app.buttons["Монет 73"].waitForExistence(timeout: 8))
+        app.terminate()
+        launch("ja", locale: "ja_JP")
+        XCTAssertTrue(app.buttons["コイン73枚"].waitForExistence(timeout: 8))
+        app.open(URL(string: "ugolyokgame://guest")!)
+        XCTAssertTrue(app.buttons["serve-guest"].waitForExistence(timeout: 14))
+        capture("GuestJA")
     }
 
     func testGuestWidgetLink() {

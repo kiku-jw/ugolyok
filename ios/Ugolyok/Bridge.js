@@ -5,12 +5,12 @@
     const catalog = { levels, endless, goods, sauces, venues,
         dishes: Restaurant.dishes, places: Restaurant.places, feasts: Restaurant.feasts,
         uniforms: Restaurant.uniforms, guests: Guestbook.guests };
-    function state(note = '', result = null) {
+    function state(note = '', result = null, feedback = {}) {
         const h = u.house, today = Guestbook.plan(u.book);
         return JSON.stringify({
             player: u, today, tomorrow: Guestbook.who(today.d + 1),
             ready: Restaurant.ready(u), bonus: bonus(u), rank: friendship[petRank(u.pet)],
-            suit: Restaurant.uniform(h).art, note, result
+            suit: Restaurant.uniform(h).art, note, result, ...feedback
         });
     }
     return {
@@ -29,8 +29,8 @@
                 case 'tick': break;
                 case 'buy':
                     if (!buy(u, arg, quantity)) return state('Проверь запас и баланс');
-                    return state(pantry[arg].name + (quantity > 1 ? ' ×' + quantity : '') + ' · Куплено');
-                case 'care': return state(care(u, arg));
+                    return state('', null, { bought: arg });
+                case 'care': return state('', null, careResult(u, arg));
                 case 'level':
                     if (levels[arg] && arg <= u.cleared) u.at = arg;
                     break;
