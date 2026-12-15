@@ -1,0 +1,946 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		09AA38CEF3EA53936A20C858 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				CODE_SIGN_STYLE = Automatic;
+				MARKETING_VERSION = 1.0.0;
+				CURRENT_PROJECT_VERSION = 1;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				MTL_FAST_MATH = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				ONLY_ACTIVE_ARCH = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_OPTIMIZATION_LEVEL = 0;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+			};
+		};
+		2C51B24F1BD0E37CCD3A85CD = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				CODE_SIGN_STYLE = Automatic;
+				MARKETING_VERSION = 1.0.0;
+				CURRENT_PROJECT_VERSION = 1;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				MTL_FAST_MATH = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				VALIDATE_PRODUCT = YES;
+			};
+		};
+		4F9780D05AFB226691EE6E8A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				09AA38CEF3EA53936A20C858,
+				2C51B24F1BD0E37CCD3A85CD,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7C2A6C3BFB65D843BA31CB4F = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Ugolyok.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		DFC3EC2142BB9CA648A80EC1 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = Guest.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		E39CC9B8CE8C9D3A239BC804 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = UgolyokUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		76D68A9F18EE1D021F346E13 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			name = Assets.xcassets;
+			path = Ugolyok/Assets.xcassets;
+			sourceTree = SOURCE_ROOT;
+		};
+		3EAE5318102ABB4AD3D4B53B = {
+			isa = PBXBuildFile;
+			fileRef = 76D68A9F18EE1D021F346E13;
+		};
+		63ED5B2F08387F2AF2F79A10 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Board.swift;
+			path = Ugolyok/Board.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		710A76260C08C7785E524285 = {
+			isa = PBXBuildFile;
+			fileRef = 63ED5B2F08387F2AF2F79A10;
+		};
+		0031D965BD5B17807DEA8003 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.javascript;
+			name = Bridge.js;
+			path = Ugolyok/Bridge.js;
+			sourceTree = SOURCE_ROOT;
+		};
+		0D4EE71E54AD895258770D54 = {
+			isa = PBXBuildFile;
+			fileRef = 0031D965BD5B17807DEA8003;
+		};
+		D087EBCF63FE3473B6D5FBDE = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Counter.swift;
+			path = Ugolyok/Counter.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		F00D51B6A0E274B736CEBEEF = {
+			isa = PBXBuildFile;
+			fileRef = D087EBCF63FE3473B6D5FBDE;
+		};
+		716326614763433CF84B9158 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.h;
+			name = GameEngine.h;
+			path = Ugolyok/GameEngine.h;
+			sourceTree = SOURCE_ROOT;
+		};
+		7A96305F7D9D1A7E2FF1F95B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.metal;
+			name = Grill.metal;
+			path = Ugolyok/Grill.metal;
+			sourceTree = SOURCE_ROOT;
+		};
+		B41A97BA1FE275C0FB2C6E9C = {
+			isa = PBXBuildFile;
+			fileRef = 7A96305F7D9D1A7E2FF1F95B;
+		};
+		32DA73A755FAD61BDC97049C = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			name = Info.plist;
+			path = Ugolyok/Info.plist;
+			sourceTree = SOURCE_ROOT;
+		};
+		4AE0999AC7F22E9E34092820 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = KitchenStyle.swift;
+			path = Ugolyok/KitchenStyle.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		60C6AF17D56F928D664020F4 = {
+			isa = PBXBuildFile;
+			fileRef = 4AE0999AC7F22E9E34092820;
+		};
+		746129937A793EAF1D4D56FE = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = LakeView.swift;
+			path = Ugolyok/LakeView.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		981EEED7BE06EA61D3111CBB = {
+			isa = PBXBuildFile;
+			fileRef = 746129937A793EAF1D4D56FE;
+		};
+		856296EF39E038EDB6CB3A54 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = MetalGrill.swift;
+			path = Ugolyok/MetalGrill.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		F4CEFF65E0CCD2A5D4C72453 = {
+			isa = PBXBuildFile;
+			fileRef = 856296EF39E038EDB6CB3A54;
+		};
+		BB51434D778B2024D7CA39E5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Neighbors.swift;
+			path = Ugolyok/Neighbors.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		4AA2D9555495FE56907740D0 = {
+			isa = PBXBuildFile;
+			fileRef = BB51434D778B2024D7CA39E5;
+		};
+		45B73888F5A7684CCE435185 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Orders.swift;
+			path = Ugolyok/Orders.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		2CA9B8405CEA96E73E3F74D5 = {
+			isa = PBXBuildFile;
+			fileRef = 45B73888F5A7684CCE435185;
+		};
+		2BDE72DE29F8A2A626CE785D = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.cpp.cpp;
+			name = Particles.cpp;
+			path = Ugolyok/Particles.cpp;
+			sourceTree = SOURCE_ROOT;
+		};
+		CCAA3FAC2A6CEB61187A13B5 = {
+			isa = PBXBuildFile;
+			fileRef = 2BDE72DE29F8A2A626CE785D;
+		};
+		772A18BFA25114DFFAA4CC90 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Profile.swift;
+			path = Ugolyok/Profile.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		048DDEC89BC63934287EFF34 = {
+			isa = PBXBuildFile;
+			fileRef = 772A18BFA25114DFFAA4CC90;
+		};
+		8AF25913ACFA036245685F36 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Restaurant.swift;
+			path = Ugolyok/Restaurant.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		E73F5C83449FFF63F7949CE2 = {
+			isa = PBXBuildFile;
+			fileRef = 8AF25913ACFA036245685F36;
+		};
+		EA2018F97DD97501377153DB = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = ResultView.swift;
+			path = Ugolyok/ResultView.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		CE705D9BEE1EDD133E0AD553 = {
+			isa = PBXBuildFile;
+			fileRef = EA2018F97DD97501377153DB;
+		};
+		30636E522C5C6981D02BA930 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Service.swift;
+			path = Ugolyok/Service.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		B17A0C0D75FD5C2BF7BB7DC4 = {
+			isa = PBXBuildFile;
+			fileRef = 30636E522C5C6981D02BA930;
+		};
+		7CF665AD88CDDAFE124379A6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Settings.swift;
+			path = Ugolyok/Settings.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		4394CEB69DB8D0E7E391987B = {
+			isa = PBXBuildFile;
+			fileRef = 7CF665AD88CDDAFE124379A6;
+		};
+		51B1E581FB7B704A44CC9490 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Soundboard.swift;
+			path = Ugolyok/Soundboard.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		4CEFED40E892F4DAA4862EBF = {
+			isa = PBXBuildFile;
+			fileRef = 51B1E581FB7B704A44CC9490;
+		};
+		B4BAA5CD691A286DAC925630 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = UgolyokApp.swift;
+			path = Ugolyok/UgolyokApp.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		104830B1F466A74D1E72708B = {
+			isa = PBXBuildFile;
+			fileRef = B4BAA5CD691A286DAC925630;
+		};
+		40EA59500A63ECD7B277A85B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Art.swift;
+			path = Shared/Art.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		156829C36FEFAF155F393A55 = {
+			isa = PBXBuildFile;
+			fileRef = 40EA59500A63ECD7B277A85B;
+		};
+		47BC42FE92FAB59D0AD235A2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xml;
+			name = PrivacyInfo.xcprivacy;
+			path = Shared/PrivacyInfo.xcprivacy;
+			sourceTree = SOURCE_ROOT;
+		};
+		65B182BD0D2EE6872B920B43 = {
+			isa = PBXBuildFile;
+			fileRef = 47BC42FE92FAB59D0AD235A2;
+		};
+		2DA0AED3542A6064DEF4D0D0 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.javascript;
+			name = regulars.js;
+			path = ../ui/regulars.js;
+			sourceTree = SOURCE_ROOT;
+		};
+		80B41627BEB73D5A8B478C9D = {
+			isa = PBXBuildFile;
+			fileRef = 2DA0AED3542A6064DEF4D0D0;
+		};
+		FAC46D147A98668F3E1ED6E3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.cpp.cpp;
+			name = fire.cpp;
+			path = ../src/fire.cpp;
+			sourceTree = SOURCE_ROOT;
+		};
+		4002BA74CAD4ACEAF94DC1A5 = {
+			isa = PBXBuildFile;
+			fileRef = FAC46D147A98668F3E1ED6E3;
+		};
+		8067ECE514868D94E62FBA31 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.cpp.cpp;
+			name = mesh.cpp;
+			path = ../src/mesh.cpp;
+			sourceTree = SOURCE_ROOT;
+		};
+		E84D74B281F2433A793914A9 = {
+			isa = PBXBuildFile;
+			fileRef = 8067ECE514868D94E62FBA31;
+		};
+		8444180599CDA1A8738D4D7F = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.javascript;
+			name = life.js;
+			path = ../ui/life.js;
+			sourceTree = SOURCE_ROOT;
+		};
+		E6B7D76EDB837A9FCA2D7E35 = {
+			isa = PBXBuildFile;
+			fileRef = 8444180599CDA1A8738D4D7F;
+		};
+		D71FC3D2E6504A1C37EDB605 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.javascript;
+			name = restaurant.js;
+			path = ../ui/restaurant.js;
+			sourceTree = SOURCE_ROOT;
+		};
+		EE0D1A5281FFA7FF9FB662E3 = {
+			isa = PBXBuildFile;
+			fileRef = D71FC3D2E6504A1C37EDB605;
+		};
+		58E1EBFDE5AD82E357B0806C = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.script.python;
+			name = media.py;
+			path = media.py;
+			sourceTree = SOURCE_ROOT;
+		};
+		C63615A2AF970F5CBC8B7923 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 244210E48437B6556980A702;
+			proxyType = 1;
+			remoteGlobalIDString = 184F4822AA7C9E4CF81B241D;
+			remoteInfo = Guest;
+		};
+		9392A47BD2A0F143D27D5BB3 = {
+			isa = PBXTargetDependency;
+			target = 184F4822AA7C9E4CF81B241D;
+			targetProxy = C63615A2AF970F5CBC8B7923;
+		};
+		DB9D47ADC55AF0548C3F653A = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				710A76260C08C7785E524285,
+				F00D51B6A0E274B736CEBEEF,
+				B41A97BA1FE275C0FB2C6E9C,
+				60C6AF17D56F928D664020F4,
+				981EEED7BE06EA61D3111CBB,
+				F4CEFF65E0CCD2A5D4C72453,
+				4AA2D9555495FE56907740D0,
+				2CA9B8405CEA96E73E3F74D5,
+				CCAA3FAC2A6CEB61187A13B5,
+				048DDEC89BC63934287EFF34,
+				E73F5C83449FFF63F7949CE2,
+				CE705D9BEE1EDD133E0AD553,
+				B17A0C0D75FD5C2BF7BB7DC4,
+				4394CEB69DB8D0E7E391987B,
+				4CEFED40E892F4DAA4862EBF,
+				104830B1F466A74D1E72708B,
+				156829C36FEFAF155F393A55,
+				4002BA74CAD4ACEAF94DC1A5,
+				E84D74B281F2433A793914A9,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E986962F1B85DCA6B5EAAC2 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8CBE6B12E406579D514CEA37 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3EAE5318102ABB4AD3D4B53B,
+				0D4EE71E54AD895258770D54,
+				65B182BD0D2EE6872B920B43,
+				80B41627BEB73D5A8B478C9D,
+				E6B7D76EDB837A9FCA2D7E35,
+				EE0D1A5281FFA7FF9FB662E3,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		42A8C65C6EEA98CB5E839A41 = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			name = "Copy game media";
+			inputPaths = (
+				"$(SRCROOT)/media.py",
+				"$(SRCROOT)/../docs/game.bin",
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/alps.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/apron.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/audio.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/audio.mp3",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/chef.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/coals.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/flare.mp4",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/flare.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/gifts.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/golden.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/goods.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/grill.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/guests.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/host.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/ignite.mp4",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/ignite.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/night.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/pal.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/pier.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/plate.mp4",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/plate.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/plates.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/season.mp4",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/season.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/skewersA.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/skewersB.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/skewersC.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/yard0.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/yard1.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/yard2.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/yard3.webp",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Media/yard4.webp",
+			);
+			shellPath = /bin/sh;
+			shellScript = "set -eu\n/usr/bin/python3 -B \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_INPUT_FILE_1\" \"$SCRIPT_OUTPUT_FILE_0\"\n";
+		};
+		8A1EED22144C3F04485A69EE = {
+			isa = PBXBuildFile;
+			fileRef = DFC3EC2142BB9CA648A80EC1;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		AAA5A5D297EFBFD040707E54 = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8A1EED22144C3F04485A69EE,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			name = "Embed App Extensions";
+		};
+		6DA03AF6476714A32AF2666E = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				SWIFT_OBJC_BRIDGING_HEADER = Ugolyok/GameEngine.h;
+				INFOPLIST_FILE = Ugolyok/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.kikuai.ugolyok;
+			};
+		};
+		DA0CB4EA0CF0DC41030B0608 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				SWIFT_OBJC_BRIDGING_HEADER = Ugolyok/GameEngine.h;
+				INFOPLIST_FILE = Ugolyok/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.kikuai.ugolyok;
+			};
+		};
+		C3D672B3003A89813855C61F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6DA03AF6476714A32AF2666E,
+				DA0CB4EA0CF0DC41030B0608,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9F337DE002C5DE8D8DE872B6 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C3D672B3003A89813855C61F;
+			buildPhases = (
+				DB9D47ADC55AF0548C3F653A,
+				7E986962F1B85DCA6B5EAAC2,
+				8CBE6B12E406579D514CEA37,
+				42A8C65C6EEA98CB5E839A41,
+				AAA5A5D297EFBFD040707E54,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9392A47BD2A0F143D27D5BB3,
+			);
+			name = Ugolyok;
+			productName = Ugolyok;
+			productReference = 7C2A6C3BFB65D843BA31CB4F;
+			productType = "com.apple.product-type.application";
+		};
+		EAACE40FAF9C3A55C250507C = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = Guest.swift;
+			path = Guest/Guest.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		A4E214E638C694A2E16B2512 = {
+			isa = PBXBuildFile;
+			fileRef = EAACE40FAF9C3A55C250507C;
+		};
+		BAFBD43AFBC3D1055F87A505 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			name = Info.plist;
+			path = Guest/Info.plist;
+			sourceTree = SOURCE_ROOT;
+		};
+		BC2F5FDC81FC2BCCF591D64C = {
+			isa = PBXBuildFile;
+			fileRef = 40EA59500A63ECD7B277A85B;
+		};
+		13A9E4296315C61C0BB9A87E = {
+			isa = PBXBuildFile;
+			fileRef = 47BC42FE92FAB59D0AD235A2;
+		};
+		111D88AEA6EEA55FB5777F92 = {
+			isa = PBXBuildFile;
+			fileRef = 2DA0AED3542A6064DEF4D0D0;
+		};
+		35D77C5DDFA1D248B1FDE151 = {
+			isa = PBXFileReference;
+			lastKnownFileType = image.webp;
+			name = guests.webp;
+			path = ../assets/guests.webp;
+			sourceTree = SOURCE_ROOT;
+		};
+		D8B51097723DBCA243F6041E = {
+			isa = PBXBuildFile;
+			fileRef = 35D77C5DDFA1D248B1FDE151;
+		};
+		A391CEEDFC4ED83B7B4CA9FD = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4E214E638C694A2E16B2512,
+				BC2F5FDC81FC2BCCF591D64C,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		32D0779BB9CDEAE2BFF5B495 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D883E09DFC8A6D9FCA28724E = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				13A9E4296315C61C0BB9A87E,
+				111D88AEA6EEA55FB5777F92,
+				D8B51097723DBCA243F6041E,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E83D58FFBD564D66A0765728 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = Guest/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.kikuai.ugolyok.guest;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+		};
+		A8BB23A7D15278652B50C6A4 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_FILE = Guest/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.kikuai.ugolyok.guest;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+		};
+		2C56A80393EBC4E6EECAF7CD = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E83D58FFBD564D66A0765728,
+				A8BB23A7D15278652B50C6A4,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		184F4822AA7C9E4CF81B241D = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2C56A80393EBC4E6EECAF7CD;
+			buildPhases = (
+				A391CEEDFC4ED83B7B4CA9FD,
+				32D0779BB9CDEAE2BFF5B495,
+				D883E09DFC8A6D9FCA28724E,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Guest;
+			productName = Guest;
+			productReference = DFC3EC2142BB9CA648A80EC1;
+			productType = "com.apple.product-type.app-extension";
+		};
+		06E386A5A64EA2D6CCDA13F4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			name = GameTests.swift;
+			path = Tests/GameTests.swift;
+			sourceTree = SOURCE_ROOT;
+		};
+		FDE8B61FC16F4D6CDCD93523 = {
+			isa = PBXBuildFile;
+			fileRef = 06E386A5A64EA2D6CCDA13F4;
+		};
+		22B42560355432B01CC4BEA7 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 244210E48437B6556980A702;
+			proxyType = 1;
+			remoteGlobalIDString = 9F337DE002C5DE8D8DE872B6;
+			remoteInfo = Ugolyok;
+		};
+		B7C4AE063CAC6BD5679052EF = {
+			isa = PBXTargetDependency;
+			target = 9F337DE002C5DE8D8DE872B6;
+			targetProxy = 22B42560355432B01CC4BEA7;
+		};
+		87050CA810119D0B2BE868B3 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FDE8B61FC16F4D6CDCD93523,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EF3B1DE2C508EC6CEFD6F333 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		83A69BB5AA445638E6CC3607 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		137216966C5AEF2B710AD768 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.kikuai.ugolyok.uitests;
+				TEST_TARGET_NAME = Ugolyok;
+				SKIP_INSTALL = YES;
+			};
+		};
+		AA2ACAEA9A4B8F942B18DD40 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.kikuai.ugolyok.uitests;
+				TEST_TARGET_NAME = Ugolyok;
+				SKIP_INSTALL = YES;
+			};
+		};
+		8A3576F2204F2C986AB0F8EE = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				137216966C5AEF2B710AD768,
+				AA2ACAEA9A4B8F942B18DD40,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		863579352B825538E9DD4F64 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8A3576F2204F2C986AB0F8EE;
+			buildPhases = (
+				87050CA810119D0B2BE868B3,
+				EF3B1DE2C508EC6CEFD6F333,
+				83A69BB5AA445638E6CC3607,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B7C4AE063CAC6BD5679052EF,
+			);
+			name = UgolyokUITests;
+			productName = UgolyokUITests;
+			productReference = E39CC9B8CE8C9D3A239BC804;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		66EE46C5CD352AFDB72ACFEA = {
+			isa = PBXGroup;
+			children = (
+				76D68A9F18EE1D021F346E13,
+				63ED5B2F08387F2AF2F79A10,
+				0031D965BD5B17807DEA8003,
+				D087EBCF63FE3473B6D5FBDE,
+				716326614763433CF84B9158,
+				7A96305F7D9D1A7E2FF1F95B,
+				32DA73A755FAD61BDC97049C,
+				4AE0999AC7F22E9E34092820,
+				746129937A793EAF1D4D56FE,
+				856296EF39E038EDB6CB3A54,
+				BB51434D778B2024D7CA39E5,
+				45B73888F5A7684CCE435185,
+				2BDE72DE29F8A2A626CE785D,
+				772A18BFA25114DFFAA4CC90,
+				8AF25913ACFA036245685F36,
+				EA2018F97DD97501377153DB,
+				30636E522C5C6981D02BA930,
+				7CF665AD88CDDAFE124379A6,
+				51B1E581FB7B704A44CC9490,
+				B4BAA5CD691A286DAC925630,
+			);
+			name = Ugolyok;
+			sourceTree = "<group>";
+		};
+		189261CEF641B07BB5394AAE = {
+			isa = PBXGroup;
+			children = (
+				40EA59500A63ECD7B277A85B,
+				47BC42FE92FAB59D0AD235A2,
+				58E1EBFDE5AD82E357B0806C,
+				35D77C5DDFA1D248B1FDE151,
+			);
+			name = Shared;
+			sourceTree = "<group>";
+		};
+		EDC2785B814B1084AC87B2AB = {
+			isa = PBXGroup;
+			children = (
+				2DA0AED3542A6064DEF4D0D0,
+				8444180599CDA1A8738D4D7F,
+				D71FC3D2E6504A1C37EDB605,
+			);
+			name = Rules;
+			sourceTree = "<group>";
+		};
+		0388CBBFD4A612674A9C4713 = {
+			isa = PBXGroup;
+			children = (
+				FAC46D147A98668F3E1ED6E3,
+				8067ECE514868D94E62FBA31,
+			);
+			name = Engine;
+			sourceTree = "<group>";
+		};
+		891A82E2ACF6E63A52E1EC27 = {
+			isa = PBXGroup;
+			children = (
+				EAACE40FAF9C3A55C250507C,
+				BAFBD43AFBC3D1055F87A505,
+			);
+			name = Guest;
+			sourceTree = "<group>";
+		};
+		A7F4BD9DA21AE4F01252D81F = {
+			isa = PBXGroup;
+			children = (
+				06E386A5A64EA2D6CCDA13F4,
+			);
+			name = Tests;
+			sourceTree = "<group>";
+		};
+		0A3E27B8CA818264D75C8D81 = {
+			isa = PBXGroup;
+			children = (
+				7C2A6C3BFB65D843BA31CB4F,
+				DFC3EC2142BB9CA648A80EC1,
+				E39CC9B8CE8C9D3A239BC804,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4813494D137E1631BBA301D5 = {
+			isa = PBXGroup;
+			children = (
+				66EE46C5CD352AFDB72ACFEA,
+				189261CEF641B07BB5394AAE,
+				EDC2785B814B1084AC87B2AB,
+				0388CBBFD4A612674A9C4713,
+				891A82E2ACF6E63A52E1EC27,
+				A7F4BD9DA21AE4F01252D81F,
+				0A3E27B8CA818264D75C8D81,
+			);
+			sourceTree = "<group>";
+		};
+		244210E48437B6556980A702 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					863579352B825538E9DD4F64 = {
+						TestTargetID = 9F337DE002C5DE8D8DE872B6;
+					};
+				};
+			};
+			buildConfigurationList = 4F9780D05AFB226691EE6E8A;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ru;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ru,
+				Base,
+			);
+			mainGroup = 4813494D137E1631BBA301D5;
+			productRefGroup = 0A3E27B8CA818264D75C8D81;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9F337DE002C5DE8D8DE872B6,
+				184F4822AA7C9E4CF81B241D,
+				863579352B825538E9DD4F64,
+			);
+		};
+	};
+	rootObject = 244210E48437B6556980A702;
+}

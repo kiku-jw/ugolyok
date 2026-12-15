@@ -15,6 +15,7 @@ def main():
         run('node','--check',str(f))
     for f in ['wasm','campaign','guests','restaurant']:
         run('node',f'test/{f}.cjs')
+    run('node','test/iphone.js')
     web=root/'docs'
     text=(web/'index.html').read_text()
     portable=(root/'build/index.html').read_text()
