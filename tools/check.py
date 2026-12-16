@@ -1,13 +1,29 @@
 """Rebuild the game and run the native, browser-rules and packaging checks."""
 from pathlib import Path
 import os,sys,re,subprocess,json
+import plistlib
 from hashlib import sha256
 
 root=Path(__file__).resolve().parents[1]
 def run(*command):
     subprocess.run(command,check=True,cwd=root)
 
+def check_ios_privacy():
+    # The game and the guest widget share this manifest. See Apple TN3181.
+    with (root/'ios/Shared/PrivacyInfo.xcprivacy').open('rb') as file:
+        manifest = plistlib.load(file)
+    assert manifest.get('NSPrivacyTracking') is False
+    assert 'NSPrivacyTrackingDomains' not in manifest, 'Remove tracking domains when tracking is disabled'
+    assert manifest.get('NSPrivacyCollectedDataTypes', []) == [], 'Recheck the App Privacy disclosure'
+    if 'NSPrivacyAccessedAPITypes' in manifest:
+        apis = manifest['NSPrivacyAccessedAPITypes']
+        assert isinstance(apis, list) and apis, 'Omit NSPrivacyAccessedAPITypes when no API is used'
+        for api in apis:
+            assert api.get('NSPrivacyAccessedAPIType') and api.get('NSPrivacyAccessedAPITypeReasons')
+    print('PASS shared iPhone and widget privacy manifest')
+
 def main():
+    check_ios_privacy()
     run(sys.executable,'tools/pack.py','--pages')
     run(os.getenv('CXX','c++'),'-std=c++17','-O2','-Wall','-Wextra','-Werror','test/rules.cpp','-o','build/rules')
     run('build/rules')
